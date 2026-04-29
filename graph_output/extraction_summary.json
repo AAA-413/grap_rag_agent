@@ -1,0 +1,28 @@
+{
+  "docs_dir": "D:\\work\\xiaofuge\\all-in-rag\\rag\\enterprise_docs",
+  "node_count": 37,
+  "relationship_count": 85,
+  "node_labels": {
+    "API": 7,
+    "DatabaseTable": 6,
+    "ErrorCode": 5,
+    "Incident": 1,
+    "Runbook": 1,
+    "Service": 6,
+    "Solution": 4,
+    "Team": 7
+  },
+  "relationship_types": {
+    "AFFECTS": 14,
+    "CALLS_API": 2,
+    "DEPENDS_ON": 6,
+    "EXPOSES_API": 7,
+    "FIXED_BY": 7,
+    "HAS_ERROR": 3,
+    "HAS_RUNBOOK": 3,
+    "OWNS": 13,
+    "READS_TABLE": 11,
+    "RELATED_TO_INCIDENT": 8,
+    "WRITES_TABLE": 11
+  }
+}

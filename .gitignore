@@ -1,0 +1,11 @@
+# 1. 核心：忽略环境变量密钥文件（绝对不能上传！）
+.env
+.env.local
+.env.*.local
+
+# 2. 通用忽略（编辑器/系统缓存）
+.DS_Store
+node_modules/
+.idea/
+.vscode/
+*.log

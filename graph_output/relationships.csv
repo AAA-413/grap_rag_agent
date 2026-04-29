@@ -1,0 +1,86 @@
+start_id,end_id,type,source_file,evidence
+ErrorCode:INVENTORY_RESERVE_FAILED,DatabaseTable:inventory_reservation,AFFECTS,04_核心数据表说明.md,关联错误码：INVENTORY_RESERVE_FAILED
+ErrorCode:PAYMENT_CALLBACK_TIMEOUT,API:/api/order/status,AFFECTS,03_支付回调失败排查手册.md,可能影响接口：/api/order/status
+ErrorCode:PAYMENT_CALLBACK_TIMEOUT,API:/api/payment/callback,AFFECTS,03_支付回调失败排查手册.md,影响接口：/api/payment/callback
+ErrorCode:PAYMENT_CALLBACK_TIMEOUT,DatabaseTable:order_main,AFFECTS,03_支付回调失败排查手册.md,可能影响表：order_main
+ErrorCode:PAYMENT_CALLBACK_TIMEOUT,DatabaseTable:payment_callback_log,AFFECTS,03_支付回调失败排查手册.md,影响表：payment_callback_log
+ErrorCode:PAYMENT_SIGNATURE_INVALID,API:/api/payment/callback,AFFECTS,03_支付回调失败排查手册.md,影响接口：/api/payment/callback
+ErrorCode:PAYMENT_SIGNATURE_INVALID,DatabaseTable:payment_callback_log,AFFECTS,03_支付回调失败排查手册.md,影响表：payment_callback_log
+Incident:历史故障复盘：支付回调延迟导致订单状态未更新,API:/api/order/status,AFFECTS,06_历史故障复盘.md,影响接口：/api/payment/callback、/api/order/status
+Incident:历史故障复盘：支付回调延迟导致订单状态未更新,API:/api/payment/callback,AFFECTS,06_历史故障复盘.md,影响接口：/api/payment/callback、/api/order/status
+Incident:历史故障复盘：支付回调延迟导致订单状态未更新,DatabaseTable:order_main,AFFECTS,06_历史故障复盘.md,影响表：payment_callback_log、order_main、order_status_history
+Incident:历史故障复盘：支付回调延迟导致订单状态未更新,DatabaseTable:order_status_history,AFFECTS,06_历史故障复盘.md,影响表：payment_callback_log、order_main、order_status_history
+Incident:历史故障复盘：支付回调延迟导致订单状态未更新,DatabaseTable:payment_callback_log,AFFECTS,06_历史故障复盘.md,影响表：payment_callback_log、order_main、order_status_history
+Incident:历史故障复盘：支付回调延迟导致订单状态未更新,Service:OrderService,AFFECTS,06_历史故障复盘.md,影响服务：PaymentService、OrderService
+Incident:历史故障复盘：支付回调延迟导致订单状态未更新,Service:PaymentService,AFFECTS,06_历史故障复盘.md,影响服务：PaymentService、OrderService
+API:/api/order/create,API:/api/inventory/reserve,CALLS_API,02_订单服务接口说明.md,InventoryService 的 /api/inventory/reserve
+API:/api/order/create,API:/api/payment/create,CALLS_API,02_订单服务接口说明.md,PaymentService 的 /api/payment/create
+Service:FulfillmentService,Service:InventoryService,DEPENDS_ON,01_平台概览.md,依赖服务：OrderService、InventoryService
+Service:FulfillmentService,Service:OrderService,DEPENDS_ON,01_平台概览.md,依赖服务：OrderService、InventoryService
+Service:OrderService,Service:FulfillmentService,DEPENDS_ON,01_平台概览.md,依赖服务：PaymentService、InventoryService、FulfillmentService
+Service:OrderService,Service:InventoryService,DEPENDS_ON,01_平台概览.md,依赖服务：PaymentService、InventoryService、FulfillmentService
+Service:OrderService,Service:PaymentService,DEPENDS_ON,01_平台概览.md,依赖服务：PaymentService、InventoryService、FulfillmentService
+Service:PaymentService,Service:OrderService,DEPENDS_ON,01_平台概览.md,PaymentService 在收到支付渠道回调后，会写入 payment_callback_log 表，并通知 OrderService 更新 order_main 表中的订单状态。
+Service:FulfillmentService,API:/api/fulfillment/create,EXPOSES_API,01_平台概览.md,主要接口：/api/fulfillment/create
+Service:InventoryService,API:/api/inventory/deduct,EXPOSES_API,01_平台概览.md,主要接口：/api/inventory/reserve、/api/inventory/deduct
+Service:InventoryService,API:/api/inventory/reserve,EXPOSES_API,01_平台概览.md,主要接口：/api/inventory/reserve、/api/inventory/deduct
+Service:OrderService,API:/api/order/create,EXPOSES_API,01_平台概览.md,主要接口：/api/order/create、/api/order/status
+Service:OrderService,API:/api/order/status,EXPOSES_API,01_平台概览.md,主要接口：/api/order/create、/api/order/status
+Service:PaymentService,API:/api/payment/callback,EXPOSES_API,01_平台概览.md,主要接口：/api/payment/create、/api/payment/callback
+Service:PaymentService,API:/api/payment/create,EXPOSES_API,01_平台概览.md,主要接口：/api/payment/create、/api/payment/callback
+ErrorCode:PAYMENT_CALLBACK_TIMEOUT,Solution:重放支付回调,FIXED_BY,03_支付回调失败排查手册.md,适用错误码：PAYMENT_CALLBACK_TIMEOUT
+Incident:历史故障复盘：支付回调延迟导致订单状态未更新,Solution:增加队列削峰能力,FIXED_BY,06_历史故障复盘.md,/api/payment/callback 增加队列削峰能力。
+Incident:历史故障复盘：支付回调延迟导致订单状态未更新,Solution:扩容 PaymentService 实例,FIXED_BY,06_历史故障复盘.md,PaymentService 将回调处理线程池从 32 调整为 64。
+Incident:历史故障复盘：支付回调延迟导致订单状态未更新,Solution:补偿订单状态,FIXED_BY,06_历史故障复盘.md,交易研发组执行 order-status-compensation-job 补偿订单状态。
+Incident:历史故障复盘：支付回调延迟导致订单状态未更新,Solution:重放支付回调,FIXED_BY,06_历史故障复盘.md,支付研发组执行 payment-callback-replay-job 重放超时回调。
+Runbook:支付回调失败排查手册,Solution:补偿订单状态,FIXED_BY,03_支付回调失败排查手册.md,### 补偿订单状态
+Runbook:支付回调失败排查手册,Solution:重放支付回调,FIXED_BY,03_支付回调失败排查手册.md,### 重放支付回调
+Service:InventoryService,ErrorCode:INVENTORY_RESERVE_FAILED,HAS_ERROR,01_平台概览.md,常见错误码：INVENTORY_RESERVE_FAILED
+Service:PaymentService,ErrorCode:PAYMENT_CALLBACK_TIMEOUT,HAS_ERROR,01_平台概览.md,常见错误码：PAYMENT_CALLBACK_TIMEOUT、PAYMENT_SIGNATURE_INVALID
+Service:PaymentService,ErrorCode:PAYMENT_SIGNATURE_INVALID,HAS_ERROR,01_平台概览.md,常见错误码：PAYMENT_CALLBACK_TIMEOUT、PAYMENT_SIGNATURE_INVALID
+ErrorCode:PAYMENT_CALLBACK_TIMEOUT,Runbook:支付回调失败排查手册,HAS_RUNBOOK,03_支付回调失败排查手册.md,如果存在 PAYMENT_CALLBACK_TIMEOUT，检查 PaymentService 在同一 trace_id 下的接口耗时。
+Service:OrderService,Runbook:支付回调失败排查手册,HAS_RUNBOOK,03_支付回调失败排查手册.md,关联服务：PaymentService、OrderService
+Service:PaymentService,Runbook:支付回调失败排查手册,HAS_RUNBOOK,03_支付回调失败排查手册.md,关联服务：PaymentService、OrderService
+Team:SRE 值班组,Incident:历史故障复盘：支付回调延迟导致订单状态未更新,OWNS,06_历史故障复盘.md,协同团队：交易研发组、SRE 值班组、客服运营组
+Team:SRE 值班组,Runbook:支付回调失败排查手册,OWNS,03_支付回调失败排查手册.md,值班团队：SRE 值班组
+Team:交易研发组,Incident:历史故障复盘：支付回调延迟导致订单状态未更新,OWNS,06_历史故障复盘.md,协同团队：交易研发组、SRE 值班组、客服运营组
+Team:交易研发组,Service:OrderService,OWNS,01_平台概览.md,服务负责人：交易研发组
+Team:交易研发组,Solution:补偿订单状态,OWNS,03_支付回调失败排查手册.md,负责人：交易研发组
+Team:供应链研发组,Service:InventoryService,OWNS,01_平台概览.md,服务负责人：供应链研发组
+Team:客服运营组,Incident:历史故障复盘：支付回调延迟导致订单状态未更新,OWNS,06_历史故障复盘.md,协同团队：交易研发组、SRE 值班组、客服运营组
+Team:履约研发组,Service:FulfillmentService,OWNS,01_平台概览.md,服务负责人：履约研发组
+Team:支付研发组,ErrorCode:PAYMENT_SIGNATURE_INVALID,OWNS,03_支付回调失败排查手册.md,责任团队：支付研发组
+Team:支付研发组,Incident:历史故障复盘：支付回调延迟导致订单状态未更新,OWNS,06_历史故障复盘.md,责任团队：支付研发组
+Team:支付研发组,Runbook:支付回调失败排查手册,OWNS,03_支付回调失败排查手册.md,维护团队：支付研发组
+Team:支付研发组,Service:PaymentService,OWNS,01_平台概览.md,服务负责人：支付研发组
+Team:支付研发组,Solution:重放支付回调,OWNS,03_支付回调失败排查手册.md,负责人：支付研发组
+API:/api/inventory/reserve,DatabaseTable:inventory_reservation,READS_TABLE,04_核心数据表说明.md,关联接口：/api/inventory/reserve
+API:/api/order/create,DatabaseTable:inventory_reservation,READS_TABLE,02_订单服务接口说明.md,读取表：inventory_reservation
+API:/api/order/create,DatabaseTable:order_main,READS_TABLE,04_核心数据表说明.md,关联接口：/api/order/create、/api/order/status
+API:/api/order/create,DatabaseTable:order_status_history,READS_TABLE,04_核心数据表说明.md,关联接口：/api/order/create、/api/order/status
+API:/api/order/status,DatabaseTable:order_main,READS_TABLE,02_订单服务接口说明.md,读取表：order_main
+API:/api/order/status,DatabaseTable:order_status_history,READS_TABLE,02_订单服务接口说明.md,读取表：order_status_history
+API:/api/order/status,DatabaseTable:payment_order,READS_TABLE,02_订单服务接口说明.md,读取表：payment_order
+Service:OrderService,DatabaseTable:inventory_reservation,READS_TABLE,02_订单服务接口说明.md,读取表：inventory_reservation
+Service:OrderService,DatabaseTable:order_main,READS_TABLE,02_订单服务接口说明.md,读取表：order_main
+Service:OrderService,DatabaseTable:order_status_history,READS_TABLE,02_订单服务接口说明.md,读取表：order_status_history
+Service:OrderService,DatabaseTable:payment_order,READS_TABLE,02_订单服务接口说明.md,读取表：payment_order
+API:/api/order/status,Incident:历史故障复盘：支付回调延迟导致订单状态未更新,RELATED_TO_INCIDENT,06_历史故障复盘.md,影响接口：/api/payment/callback、/api/order/status
+API:/api/payment/callback,Incident:历史故障复盘：支付回调延迟导致订单状态未更新,RELATED_TO_INCIDENT,06_历史故障复盘.md,影响接口：/api/payment/callback、/api/order/status
+DatabaseTable:order_main,Incident:历史故障复盘：支付回调延迟导致订单状态未更新,RELATED_TO_INCIDENT,06_历史故障复盘.md,影响表：payment_callback_log、order_main、order_status_history
+DatabaseTable:order_status_history,Incident:历史故障复盘：支付回调延迟导致订单状态未更新,RELATED_TO_INCIDENT,06_历史故障复盘.md,影响表：payment_callback_log、order_main、order_status_history
+DatabaseTable:payment_callback_log,Incident:历史故障复盘：支付回调延迟导致订单状态未更新,RELATED_TO_INCIDENT,06_历史故障复盘.md,影响表：payment_callback_log、order_main、order_status_history
+ErrorCode:PAYMENT_CALLBACK_TIMEOUT,Incident:历史故障复盘：支付回调延迟导致订单状态未更新,RELATED_TO_INCIDENT,06_历史故障复盘.md,主要错误码：PAYMENT_CALLBACK_TIMEOUT
+Service:OrderService,Incident:历史故障复盘：支付回调延迟导致订单状态未更新,RELATED_TO_INCIDENT,06_历史故障复盘.md,影响服务：PaymentService、OrderService
+Service:PaymentService,Incident:历史故障复盘：支付回调延迟导致订单状态未更新,RELATED_TO_INCIDENT,06_历史故障复盘.md,影响服务：PaymentService、OrderService
+API:/api/order/create,DatabaseTable:order_main,WRITES_TABLE,02_订单服务接口说明.md,写入表：order_main
+API:/api/order/create,DatabaseTable:order_status_history,WRITES_TABLE,02_订单服务接口说明.md,写入表：order_status_history
+API:/api/payment/callback,DatabaseTable:payment_callback_log,WRITES_TABLE,04_核心数据表说明.md,关联接口：/api/payment/callback
+API:/api/payment/create,DatabaseTable:payment_order,WRITES_TABLE,04_核心数据表说明.md,关联接口：/api/payment/create
+Service:FulfillmentService,DatabaseTable:fulfillment_order,WRITES_TABLE,01_平台概览.md,主要数据库表：fulfillment_order
+Service:InventoryService,DatabaseTable:inventory_reservation,WRITES_TABLE,01_平台概览.md,主要数据库表：inventory_reservation
+Service:OrderService,DatabaseTable:order_main,WRITES_TABLE,01_平台概览.md,主要数据库表：order_main、order_status_history
+Service:OrderService,DatabaseTable:order_status_history,WRITES_TABLE,01_平台概览.md,主要数据库表：order_main、order_status_history
+Service:PaymentService,DatabaseTable:order_main,WRITES_TABLE,01_平台概览.md,PaymentService 在收到支付渠道回调后，会写入 payment_callback_log 表，并通知 OrderService 更新 order_main 表中的订单状态。
+Service:PaymentService,DatabaseTable:payment_callback_log,WRITES_TABLE,01_平台概览.md,主要数据库表：payment_order、payment_callback_log
+Service:PaymentService,DatabaseTable:payment_order,WRITES_TABLE,01_平台概览.md,主要数据库表：payment_order、payment_callback_log

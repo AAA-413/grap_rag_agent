@@ -1,0 +1,191 @@
+{
+  "summary": {
+    "case_count": 5,
+    "success_count": 5,
+    "avg_rule_score": 1.0,
+    "avg_llm_verifier_score": 0.99,
+    "low_risk_count": 5
+  },
+  "results": [
+    {
+      "id": "q1",
+      "question": "PAYMENT_CALLBACK_TIMEOUT 会影响哪些接口和表？",
+      "strategy": "graph",
+      "query_type": "impact",
+      "cypher": "MATCH (e:ErrorCode {name: 'PAYMENT_CALLBACK_TIMEOUT'})-[:AFFECTS]->(n)\nWHERE n:API OR n:DatabaseTable\nRETURN n.name AS name, CASE WHEN n:API THEN 'API' WHEN n:DatabaseTable THEN 'DatabaseTable' END AS type",
+      "rule_score": 1.0,
+      "llm_verifier_score": 1.0,
+      "risk": "low",
+      "hit_entities": [
+        "PAYMENT_CALLBACK_TIMEOUT",
+        "/api/payment/callback",
+        "/api/order/status",
+        "payment_callback_log",
+        "order_main"
+      ],
+      "missing_entities": [],
+      "hit_relations": [
+        "AFFECTS"
+      ],
+      "missing_relations": [],
+      "answer": "PAYMENT_CALLBACK_TIMEOUT 会影响以下接口和表：\n\n- 接口：/api/payment/callback  \n- 接口：/api/order/status  \n- 表：payment_callback_log  \n- 表：order_main  \n\n依据：图数据库查询明确返回了 PAYMENT_CALLBACK_TIMEOUT 通过 AFFECTS 关系直接关联的节点，其中包含两个 API 节点（/api/payment/callback、/api/order/status）和两个 DatabaseTable 节点（payment_callback_log、order_main）。\n\n引用来源文件：Primary Cypher result",
+      "verification": {
+        "score": 1.0,
+        "hit_entities": [
+          "/api/payment/callback",
+          "/api/order/status",
+          "payment_callback_log",
+          "order_main"
+        ],
+        "missing_or_weak_points": [],
+        "risk": "low",
+        "comment": "答案完全由图谱结果精确支撑，未添加任何图谱未返回的实体、推断、配置项或外部知识，且对影响关系的解释（AFFECTS）与图谱 Schema 一致，文档证据虽为空但非必需（graph 单模态已完备）"
+      }
+    },
+    {
+      "id": "q2",
+      "question": "支付回调失败应该怎么修复？",
+      "strategy": "hybrid",
+      "query_type": "solution",
+      "cypher": "MATCH (e:ErrorCode) WHERE e.name IN ['PAYMENT_CALLBACK_TIMEOUT', 'PAYMENT_SIGNATURE_INVALID'] MATCH (e)-[:FIXED_BY]->(s:Solution) OPTIONAL MATCH (e)-[:HAS_RUNBOOK]->(r:Runbook) OPTIONAL MATCH (api:API {name: '/api/payment/callback'})-[:HAS_ERROR]->(e) RETURN e.name AS error_code, s.name AS solution, s.tool AS tool, r.name AS runbook, api.name AS triggering_api",
+      "rule_score": 1.0,
+      "llm_verifier_score": 0.95,
+      "risk": "low",
+      "hit_entities": [
+        "支付回调失败排查手册",
+        "重放支付回调",
+        "payment-callback-replay-job",
+        "补偿订单状态",
+        "order-status-compensation-job"
+      ],
+      "missing_entities": [],
+      "hit_relations": [
+        "HAS_RUNBOOK",
+        "FIXED_BY"
+      ],
+      "missing_relations": [],
+      "answer": "结论：支付回调失败应根据具体错误码分别修复：  \n- 若错误码为 `PAYMENT_CALLBACK_TIMEOUT`，需执行「重放支付回调」方案，使用工具 `payment-callback-replay-job`；  \n- 若错误码为 `PAYMENT_SIGNATURE_INVALID`，当前知识库未覆盖其修复方案（无对应 Solution 节点或 tool 关联）。\n\n依据：  \n1. 图数据库明确关联：  \n   - 错误码 `PAYMENT_CALLBACK_TIMEOUT` 通过 `FIXED_BY` 关系指向 Solution「重放支付回调」，对应工具为 `payment-callback-replay-job`；  \n   - 同一错误码被 Runbook「支付回调失败排查手册」覆盖，且 Graph Expansion Tool 补充确认该 Runbook 同时关联「补偿订单状态」（`order-status-compensation-job`）和「重放支付回调」两个 Solution，但 Primary Cypher 结果仅返回后者为 `FIXED_BY` 的直接解决方案；  \n   - 错误码 `PAYMENT_SIGNATURE_INVALID` 在 Primary Cypher 查询中未返回任何 `solution` 或 `tool` 字段值，Graph Expansion Tool 也未将其列为任一 runbook 的 `related_errors`（仅 `PAYMENT_CALLBACK_TIMEOUT` 出现在 `\"支付回调失败排查手册\"` 的 `related_errors` 列表中）；  \n   - `/api/payment/callback` 接口在图中与 `PAYMENT_CALLBACK_TIMEOUT` 存在 `HAS_ERROR` 关系（虽 triggering_api 字段为 NULL，但 Graph Expansion Tool 和 vector evidences 共同佐证该接口是其触发入口）。\n\n2. 向量证据强化操作细节：  \n   - `03_支付回调失败排查手册.md` 明确「重放支付回调」适用错误码 `PAYMENT_CALLBACK_TIMEOUT`，工具为 `payment-callback-replay-job`，前置条件为 `payment_order` 状态必须为 `SUCCESS`；  \n   - `06_历史故障复盘.md` 指出 `PAYMENT_CALLBACK_TIMEOUT` 根因是 PaymentService 回调线程池不足及缺乏削峰能力，并提出后续改进包括「将 `payment-callback-replay-job` 纳入标准 Runbook」和「增加自动化测试用例验证重放补偿能力」；  \n   - 同一文档的「根因分析」节确认 `PAYMENT_CALLBACK_TIMEOUT` 日志存在于 `payment_callback_log` 表，且 `payment_order` 状态为 `SUCCESS`，支撑重放前提；  \n   - `03_支付回调失败排查手册.md` 单独列出 `PAYMENT_SIGNATURE_INVALID`，说明其含义和影响范围（接口 `/api/payment/callback`、表 `payment_callback_log`、责任团队为支付研发组），但**未提供任何修复步骤、Solution 名称或关联 tool**；  \n   - 所有 vector evidences 中，无一处提及 `PAYMENT_SIGNATURE_INVALID` 的修复动作、配置调整（如密钥同步）、重试机制或对应 job 工具。\n\n排障步骤（仅针对 `PAYMENT_CALLBACK_TIMEOUT`）：  \n1. 确认日志中 `payment_callback_log` 表存在 `error_code = 'PAYMENT_CALLBACK_TIMEOUT'` 记录；  \n2. 查询 `payment_order` 表，验证对应支付单 `status = 'SUCCESS'`；  \n3. 执行工具 `payment-callback-replay-job` 重放该回调；  \n4. 验证 `order_main` 表中订单状态是否更新为 `PAID`（依据历史复盘中“订单状态未更新”问题目标）。\n\n`PAYMENT_SIGNATURE_INVALID` 无可用修复方案，当前知识库未覆盖。\n\n引用来源文件：  \n- `03_支付回调失败排查手册.md`  \n- `06_历史故障复盘.md`",
+      "verification": {
+        "score": 0.95,
+        "hit_entities": [
+          "PAYMENT_CALLBACK_TIMEOUT",
+          "PAYMENT_SIGNATURE_INVALID",
+          "支付回调失败排查手册",
+          "/api/payment/callback",
+          "payment-callback-replay-job",
+          "order-status-compensation-job"
+        ],
+        "missing_or_weak_points": [
+          "未明确说明 'order-status-compensation-job' 是否可独立用于 PAYMENT_CALLBACK_TIMEOUT 的修复（图谱显示其与该错误码关联，但答案仅将 '重放支付回调' 列为 PRIMARY Cypher 返回的 FIXED_BY 方案，未解释为何不推荐或何时启用补偿作业）"
+        ],
+        "risk": "low",
+        "comment": "答案严格基于图谱结果和文档证据，对 PAYMENT_CALLBACK_TIMEOUT 给出完整、可验证的修复路径，对 PAYMENT_SIGNATURE_INVALID 准确声明知识库未覆盖且无编造，所有实体、工具、关系、来源均有双重证据支撑。"
+      }
+    },
+    {
+      "id": "q3",
+      "question": "OrderService 依赖哪些服务？",
+      "strategy": "graph",
+      "query_type": "dependency",
+      "cypher": "MATCH (:Service {name: 'OrderService'})-[:DEPENDS_ON]->(s:Service) RETURN s.name AS service_name",
+      "rule_score": 1.0,
+      "llm_verifier_score": 1.0,
+      "risk": "low",
+      "hit_entities": [
+        "OrderService",
+        "PaymentService",
+        "InventoryService",
+        "FulfillmentService"
+      ],
+      "missing_entities": [],
+      "hit_relations": [
+        "DEPENDS_ON"
+      ],
+      "missing_relations": [],
+      "answer": "OrderService 依赖 InventoryService、FulfillmentService 和 PaymentService。\n\n依据：图数据库查询结果显示，OrderService 通过 DEPENDS_ON 关系直接依赖以下三个服务：InventoryService、FulfillmentService、PaymentService。\n\n引用来源文件：Primary Cypher result",
+      "verification": {
+        "score": 1.0,
+        "hit_entities": [
+          "OrderService",
+          "InventoryService",
+          "FulfillmentService",
+          "PaymentService"
+        ],
+        "missing_or_weak_points": [],
+        "risk": "low",
+        "comment": "答案完全由图谱结果精确支持，未添加任何图谱或文档中不存在的实体、关系或推断，且明确引用了图查询依据。"
+      }
+    },
+    {
+      "id": "q4",
+      "question": "/api/payment/callback 会写入哪张表？",
+      "strategy": "graph",
+      "query_type": "table_io",
+      "cypher": "MATCH (a:API {name: '/api/payment/callback'})-[:WRITES_TABLE]->(t:DatabaseTable) RETURN t.name AS table_name",
+      "rule_score": 1.0,
+      "llm_verifier_score": 1.0,
+      "risk": "low",
+      "hit_entities": [
+        "/api/payment/callback",
+        "payment_callback_log"
+      ],
+      "missing_entities": [],
+      "hit_relations": [
+        "WRITES_TABLE"
+      ],
+      "missing_relations": [],
+      "answer": "/api/payment/callback 会写入 payment_callback_log 表。\n\n依据：图数据库查询明确返回了 API '/api/payment/callback' 通过 WRITES_TABLE 关系写入的表名为 \"payment_callback_log\"。\n\n引用来源文件：Primary Cypher result",
+      "verification": {
+        "score": 1.0,
+        "hit_entities": [
+          "/api/payment/callback",
+          "payment_callback_log"
+        ],
+        "missing_or_weak_points": [],
+        "risk": "low",
+        "comment": "答案完全基于图谱返回的精确结果，未引入任何外部知识、推测或未验证的配置项/根因，且实体与关系（WRITES_TABLE）在图中明确建模，文档证据虽为空但图谱结果已充分支撑。"
+      }
+    },
+    {
+      "id": "q5",
+      "question": "INC-20260412-001 关联了哪些服务、接口、表和错误码？",
+      "strategy": "graph",
+      "query_type": "incident",
+      "cypher": "MATCH (i:Incident {incident_id: 'INC-20260412-001'})\nOPTIONAL MATCH (i)<-[:AFFECTS|:RELATED_TO_INCIDENT]-(n)\nWHERE n:Service OR n:API OR n:DatabaseTable OR n:ErrorCode\nRETURN DISTINCT n.name AS name, CASE WHEN n:Service THEN 'Service' WHEN n:API THEN 'API' WHEN n:DatabaseTable THEN 'DatabaseTable' WHEN n:ErrorCode THEN 'ErrorCode' END AS type, n.description AS description",
+      "rule_score": 1.0,
+      "llm_verifier_score": 1.0,
+      "risk": "low",
+      "hit_entities": [
+        "INC-20260412-001",
+        "PaymentService",
+        "OrderService",
+        "/api/payment/callback",
+        "payment_callback_log",
+        "PAYMENT_CALLBACK_TIMEOUT"
+      ],
+      "missing_entities": [],
+      "hit_relations": [
+        "RELATED_TO_INCIDENT",
+        "AFFECTS"
+      ],
+      "missing_relations": [],
+      "answer": "结论：INC-20260412-001 关联的服务为 OrderService、PaymentService；接口为 /api/order/status、/api/payment/callback；表为 order_status_history、order_main、payment_callback_log；错误码为 PAYMENT_CALLBACK_TIMEOUT。\n\n依据：图数据库查询结果明确返回以下直接关联节点（通过 AFFECTS 或 RELATED_TO_INCIDENT 关系）：\n- 服务（Service）：OrderService、PaymentService  \n- 接口（API）：/api/order/status、/api/payment/callback  \n- 表（DatabaseTable）：order_status_history、order_main、payment_callback_log  \n- 错误码（ErrorCode）：PAYMENT_CALLBACK_TIMEOUT  \n\n向量数据库无相关证据（evidences 为空），所有结论均源自图数据库结果。\n\n引用来源文件：Primary Cypher result",
+      "verification": {
+        "score": 1.0,
+        "hit_entities": [
+          "OrderService",
+          "PaymentService",
+          "/api/order/status",
+          "/api/payment/callback",
+          "order_status_history",
+          "order_main",
+          "payment_callback_log",
+          "PAYMENT_CALLBACK_TIMEOUT"
+        ],
+        "missing_or_weak_points": [],
+        "risk": "low",
+        "comment": "答案完全忠实复现图谱结果，实体类型分类准确（服务/接口/表/错误码），未添加任何图谱和文档中不存在的额外信息，且明确声明向量证据为空、结论仅源于图谱，无编造或过度推断。"
+      }
+    }
+  ]
+}

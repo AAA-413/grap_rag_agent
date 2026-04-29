@@ -1,0 +1,31 @@
+start_id,type,end_id,source_file,evidence
+Service:FulfillmentService,DEPENDS_ON,Service:InventoryService,01_平台概览.md,依赖服务：OrderService、InventoryService
+Service:FulfillmentService,DEPENDS_ON,Service:OrderService,01_平台概览.md,依赖服务：OrderService、InventoryService
+Service:OrderService,DEPENDS_ON,Service:FulfillmentService,01_平台概览.md,OrderService 依赖 PaymentService 获取支付结果，依赖 InventoryService 完成库存预占，依赖 FulfillmentService 创建发货单。
+Service:OrderService,DEPENDS_ON,Service:InventoryService,01_平台概览.md,OrderService 依赖 PaymentService 获取支付结果，依赖 InventoryService 完成库存预占，依赖 FulfillmentService 创建发货单。
+Service:OrderService,DEPENDS_ON,Service:PaymentService,01_平台概览.md,OrderService 依赖 PaymentService 获取支付结果，依赖 InventoryService 完成库存预占，依赖 FulfillmentService 创建发货单。
+Service:FulfillmentService,EXPOSES_API,API:/api/fulfillment/create,01_平台概览.md,主要接口：`/api/fulfillment/create`
+Service:InventoryService,EXPOSES_API,API:/api/inventory/deduct,01_平台概览.md,主要接口：`/api/inventory/reserve`、`/api/inventory/deduct`
+Service:InventoryService,EXPOSES_API,API:/api/inventory/reserve,01_平台概览.md,主要接口：`/api/inventory/reserve`、`/api/inventory/deduct`
+Service:OrderService,EXPOSES_API,API:/api/order/create,01_平台概览.md,主要接口：`/api/order/create`、`/api/order/status`
+Service:OrderService,EXPOSES_API,API:/api/order/status,01_平台概览.md,主要接口：`/api/order/create`、`/api/order/status`
+Service:PaymentService,EXPOSES_API,API:/api/payment/callback,01_平台概览.md,主要接口：`/api/payment/create`、`/api/payment/callback`
+Service:PaymentService,EXPOSES_API,API:/api/payment/create,01_平台概览.md,主要接口：`/api/payment/create`、`/api/payment/callback`
+API:/api/order/create,HAS_ERROR,ErrorCode:INVENTORY_RESERVE_FAILED,02_订单服务接口说明.md,- `INVENTORY_RESERVE_FAILED`：库存预占失败。
+API:/api/order/create,HAS_ERROR,ErrorCode:ORDER_CREATE_PARAM_INVALID,02_订单服务接口说明.md,- `ORDER_CREATE_PARAM_INVALID`：请求参数缺失或格式不正确。
+API:/api/order/create,HAS_ERROR,ErrorCode:PAYMENT_ORDER_CREATE_FAILED,02_订单服务接口说明.md,- `PAYMENT_ORDER_CREATE_FAILED`：支付单创建失败。
+Service:InventoryService,HAS_ERROR,ErrorCode:INVENTORY_RESERVE_FAILED,01_平台概览.md,常见错误码：`INVENTORY_RESERVE_FAILED`
+Service:PaymentService,HAS_ERROR,ErrorCode:PAYMENT_CALLBACK_TIMEOUT,01_平台概览.md,常见错误码：`PAYMENT_CALLBACK_TIMEOUT`、`PAYMENT_SIGNATURE_INVALID`
+Service:PaymentService,HAS_ERROR,ErrorCode:PAYMENT_SIGNATURE_INVALID,01_平台概览.md,常见错误码：`PAYMENT_CALLBACK_TIMEOUT`、`PAYMENT_SIGNATURE_INVALID`
+Team:交易研发组,OWNS,Service:OrderService,02_订单服务接口说明.md,维护团队：交易研发组
+API:/api/order/create,READS_TABLE,DatabaseTable:inventory_reservation,02_订单服务接口说明.md,- 读取表：`inventory_reservation`
+API:/api/order/status,READS_TABLE,DatabaseTable:order_main,02_订单服务接口说明.md,- 读取表：`order_main`
+API:/api/order/status,READS_TABLE,DatabaseTable:order_status_history,02_订单服务接口说明.md,- 读取表：`order_status_history`
+API:/api/order/status,READS_TABLE,DatabaseTable:payment_order,02_订单服务接口说明.md,- 读取表：`payment_order`
+Service:OrderService,READS_TABLE,DatabaseTable:order_main,01_平台概览.md,PaymentService ... 通知 OrderService 更新 `order_main` 表中的订单状态。
+Service:PaymentService,READS_TABLE,DatabaseTable:payment_callback_log,01_平台概览.md,PaymentService 在收到支付渠道回调后，会写入 `payment_callback_log` 表，并通知 OrderService 更新 `order_main` 表中的订单状态。
+API:/api/order/create,WRITES_TABLE,DatabaseTable:order_main,02_订单服务接口说明.md,- 写入表：`order_main`
+API:/api/order/create,WRITES_TABLE,DatabaseTable:order_status_history,02_订单服务接口说明.md,- 写入表：`order_status_history`
+Service:InventoryService,WRITES_TABLE,DatabaseTable:inventory_reservation,01_平台概览.md,InventoryService 在订单创建成功后写入 `inventory_reservation` 表。
+Service:OrderService,WRITES_TABLE,DatabaseTable:order_main,01_平台概览.md,OrderService 写入 `order_main` 表，并调用 InventoryService 预占库存。
+Service:PaymentService,WRITES_TABLE,DatabaseTable:payment_callback_log,01_平台概览.md,PaymentService 在收到支付渠道回调后，会写入 `payment_callback_log` 表，并通知 OrderService 更新 `order_main` 表中的订单状态。

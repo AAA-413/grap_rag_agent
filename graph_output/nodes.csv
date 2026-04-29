@@ -1,0 +1,38 @@
+node_id,label,name,description,owner,domain,incident_id,tool,source_files,evidence
+API:/api/fulfillment/create,API,/api/fulfillment/create,,,,,,01_平台概览.md,主要接口：/api/fulfillment/create
+API:/api/inventory/deduct,API,/api/inventory/deduct,,,,,,01_平台概览.md,主要接口：/api/inventory/reserve、/api/inventory/deduct
+API:/api/inventory/reserve,API,/api/inventory/reserve,,,,,,01_平台概览.md;02_订单服务接口说明.md;04_核心数据表说明.md,主要接口：/api/inventory/reserve、/api/inventory/deduct | InventoryService 的 /api/inventory/reserve | 关联接口：/api/inventory/reserve
+API:/api/order/create,API,/api/order/create,,,,,,01_平台概览.md;02_订单服务接口说明.md;04_核心数据表说明.md;05_FAQ与权限流程.md,主要接口：/api/order/create、/api/order/status | 用户提交订单，请求进入 /api/order/create。 | ## /api/order/create
+API:/api/order/status,API,/api/order/status,,,,,,01_平台概览.md;02_订单服务接口说明.md;03_支付回调失败排查手册.md;04_核心数据表说明.md;06_历史故障复盘.md,主要接口：/api/order/create、/api/order/status | ## /api/order/status | 查询订单状态。该接口根据订单号返回订单创建、支付、履约和取消状态。
+API:/api/payment/callback,API,/api/payment/callback,,,,,,01_平台概览.md;03_支付回调失败排查手册.md;04_核心数据表说明.md;06_历史故障复盘.md,主要接口：/api/payment/create、/api/payment/callback | 支付渠道回调 /api/payment/callback。 | 影响接口：/api/payment/callback
+API:/api/payment/create,API,/api/payment/create,,,,,,01_平台概览.md;02_订单服务接口说明.md;04_核心数据表说明.md,主要接口：/api/payment/create、/api/payment/callback | PaymentService 的 /api/payment/create | 关联接口：/api/payment/create
+DatabaseTable:fulfillment_order,DatabaseTable,fulfillment_order,,,,,,01_平台概览.md,主要数据库表：fulfillment_order
+DatabaseTable:inventory_reservation,DatabaseTable,inventory_reservation,,,,,,01_平台概览.md;02_订单服务接口说明.md;04_核心数据表说明.md;05_FAQ与权限流程.md,主要数据库表：inventory_reservation | InventoryService 在订单创建成功后写入 inventory_reservation 表。如果支付失败或订单取消，OrderService 会调用 InventoryService 回滚库存预占。 | 读取表：inventory_reservation
+DatabaseTable:order_main,DatabaseTable,order_main,,,,,,01_平台概览.md;02_订单服务接口说明.md;03_支付回调失败排查手册.md;04_核心数据表说明.md;05_FAQ与权限流程.md;06_历史故障复盘.md,主要数据库表：order_main、order_status_history | PaymentService 在收到支付渠道回调后，会写入 payment_callback_log 表，并通知 OrderService 更新 order_main 表中的订单状态。 | OrderService 写入 order_main 表，并调用 InventoryService 预占库存。
+DatabaseTable:order_status_history,DatabaseTable,order_status_history,,,,,,01_平台概览.md;02_订单服务接口说明.md;03_支付回调失败排查手册.md;04_核心数据表说明.md;05_FAQ与权限流程.md;06_历史故障复盘.md,主要数据库表：order_main、order_status_history | 写入表：order_status_history | 读取表：order_status_history
+DatabaseTable:payment_callback_log,DatabaseTable,payment_callback_log,,,,,,01_平台概览.md;02_订单服务接口说明.md;03_支付回调失败排查手册.md;04_核心数据表说明.md;05_FAQ与权限流程.md;06_历史故障复盘.md,主要数据库表：payment_order、payment_callback_log | PaymentService 在收到支付渠道回调后，会写入 payment_callback_log 表，并通知 OrderService 更新 order_main 表中的订单状态。 | PaymentService 写入 payment_callback_log，再通知 OrderService 更新订单状态。
+DatabaseTable:payment_order,DatabaseTable,payment_order,,,,,,01_平台概览.md;02_订单服务接口说明.md;03_支付回调失败排查手册.md;04_核心数据表说明.md;05_FAQ与权限流程.md;06_历史故障复盘.md,主要数据库表：payment_order、payment_callback_log | 读取表：payment_order | 根据支付单号查询 payment_order，确认支付状态是否为 SUCCESS。
+ErrorCode:INVENTORY_RESERVE_FAILED,ErrorCode,INVENTORY_RESERVE_FAILED,,,,,,01_平台概览.md;02_订单服务接口说明.md;04_核心数据表说明.md;05_FAQ与权限流程.md,常见错误码：INVENTORY_RESERVE_FAILED | INVENTORY_RESERVE_FAILED：库存预占失败。 | 关联错误码：INVENTORY_RESERVE_FAILED
+ErrorCode:ORDER_CREATE_PARAM_INVALID,ErrorCode,ORDER_CREATE_PARAM_INVALID,,,,,,02_订单服务接口说明.md,ORDER_CREATE_PARAM_INVALID：请求参数缺失或格式不正确。
+ErrorCode:PAYMENT_CALLBACK_TIMEOUT,ErrorCode,PAYMENT_CALLBACK_TIMEOUT,,,,,,01_平台概览.md;03_支付回调失败排查手册.md;04_核心数据表说明.md;05_FAQ与权限流程.md;06_历史故障复盘.md,常见错误码：PAYMENT_CALLBACK_TIMEOUT、PAYMENT_SIGNATURE_INVALID | ### PAYMENT_CALLBACK_TIMEOUT | 影响接口：/api/payment/callback
+ErrorCode:PAYMENT_ORDER_CREATE_FAILED,ErrorCode,PAYMENT_ORDER_CREATE_FAILED,,,,,,02_订单服务接口说明.md;05_FAQ与权限流程.md,PAYMENT_ORDER_CREATE_FAILED：支付单创建失败。 | 查看 /api/order/create 返回的错误码。如果错误码是 INVENTORY_RESERVE_FAILED，优先检查 InventoryService 和 inventory_reservation 表。如果错误码是 PAYMENT_ORDER_CREATE_FAILED，优先检查 PaymentService 和 payment_order 表。
+ErrorCode:PAYMENT_SIGNATURE_INVALID,ErrorCode,PAYMENT_SIGNATURE_INVALID,,,,,,01_平台概览.md;03_支付回调失败排查手册.md;04_核心数据表说明.md,常见错误码：PAYMENT_CALLBACK_TIMEOUT、PAYMENT_SIGNATURE_INVALID | ### PAYMENT_SIGNATURE_INVALID | 影响接口：/api/payment/callback
+Incident:历史故障复盘：支付回调延迟导致订单状态未更新,Incident,历史故障复盘：支付回调延迟导致订单状态未更新,历史故障复盘：支付回调延迟导致订单状态未更新,,,INC-20260412-001,,06_历史故障复盘.md,历史故障复盘：支付回调延迟导致订单状态未更新 | 责任团队：支付研发组 | 协同团队：交易研发组、SRE 值班组、客服运营组
+Runbook:支付回调失败排查手册,Runbook,支付回调失败排查手册,支付回调失败排查手册,,,,,03_支付回调失败排查手册.md,支付回调失败排查手册 | 关联服务：PaymentService、OrderService | 维护团队：支付研发组
+Service:AppGateway,Service,AppGateway,,,,,,02_订单服务接口说明.md,AppGateway
+Service:CustomerServiceConsole,Service,CustomerServiceConsole,,,,,,02_订单服务接口说明.md,CustomerServiceConsole
+Service:FulfillmentService,Service,FulfillmentService,,履约研发组,,,,01_平台概览.md,依赖服务：PaymentService、InventoryService、FulfillmentService | ### 履约服务 FulfillmentService | 履约服务负责生成发货单、推送仓库系统和同步物流状态。
+Service:InventoryService,Service,InventoryService,,供应链研发组,,,,01_平台概览.md;02_订单服务接口说明.md;04_核心数据表说明.md;05_FAQ与权限流程.md,依赖服务：PaymentService、InventoryService、FulfillmentService | ### 库存服务 InventoryService | 库存服务负责库存预占、库存扣减和库存回滚。
+Service:OrderService,Service,OrderService,,交易研发组,,,,01_平台概览.md;02_订单服务接口说明.md;03_支付回调失败排查手册.md;04_核心数据表说明.md;06_历史故障复盘.md,### 订单服务 OrderService | 订单服务负责创建订单、维护订单状态、查询订单详情和触发履约流程。 | 服务名称：OrderService
+Service:PaymentService,Service,PaymentService,,支付研发组,,,,01_平台概览.md;02_订单服务接口说明.md;03_支付回调失败排查手册.md;04_核心数据表说明.md;05_FAQ与权限流程.md;06_历史故障复盘.md,依赖服务：PaymentService、InventoryService、FulfillmentService | ### 支付服务 PaymentService | 支付服务负责支付单创建、支付渠道回调接收和支付结果同步。
+Solution:增加队列削峰能力,Solution,增加队列削峰能力,,,,,,06_历史故障复盘.md,/api/payment/callback 增加队列削峰能力。
+Solution:扩容 PaymentService 实例,Solution,扩容 PaymentService 实例,,,,,,06_历史故障复盘.md,支付研发组扩容 PaymentService 实例。 | PaymentService 将回调处理线程池从 32 调整为 64。
+Solution:补偿订单状态,Solution,补偿订单状态,,,,,order-status-compensation-job,03_支付回调失败排查手册.md;05_FAQ与权限流程.md;06_历史故障复盘.md,### 补偿订单状态 | 工具：order-status-compensation-job | 负责人：交易研发组
+Solution:重放支付回调,Solution,重放支付回调,,,,,payment-callback-replay-job,03_支付回调失败排查手册.md;05_FAQ与权限流程.md;06_历史故障复盘.md,如果通知失败，可执行支付结果重放任务 payment-callback-replay-job。 | ### 重放支付回调 | 适用错误码：PAYMENT_CALLBACK_TIMEOUT
+Team:SRE 值班组,Team,SRE 值班组,,,,,,03_支付回调失败排查手册.md;05_FAQ与权限流程.md;06_历史故障复盘.md,值班团队：SRE 值班组 | 如果 15 分钟内无法完成恢复，SRE 值班组需要升级给支付研发组和交易研发组。若影响订单数量超过 1000 单，需要通知客服运营组准备用户解释口径。 | 维护团队：SRE 值班组
+Team:交易研发组,Team,交易研发组,,,,,,01_平台概览.md;02_订单服务接口说明.md;03_支付回调失败排查手册.md;06_历史故障复盘.md,维护团队：交易研发组 | 服务负责人：交易研发组 | 负责人：交易研发组
+Team:供应链研发组,Team,供应链研发组,,,,,,01_平台概览.md,服务负责人：供应链研发组
+Team:客服运营组,Team,客服运营组,,,,,,03_支付回调失败排查手册.md;06_历史故障复盘.md,如果 15 分钟内无法完成恢复，SRE 值班组需要升级给支付研发组和交易研发组。若影响订单数量超过 1000 单，需要通知客服运营组准备用户解释口径。 | 协同团队：交易研发组、SRE 值班组、客服运营组 | 单订单状态全部从 WAIT_PAY 修复为 PAID。order_status_history 已补充状态变更记录。客服运营组同步用户解释口径，未产生资损。
+Team:履约研发组,Team,履约研发组,,,,,,01_平台概览.md,服务负责人：履约研发组
+Team:支付研发组,Team,支付研发组,,,,,,01_平台概览.md;03_支付回调失败排查手册.md;05_FAQ与权限流程.md;06_历史故障复盘.md,服务负责人：支付研发组 | 维护团队：支付研发组 | 责任团队：支付研发组
+Team:数据平台组,Team,数据平台组,,,,,,04_核心数据表说明.md;05_FAQ与权限流程.md,维护团队：数据平台组 | 数据平台组审批。

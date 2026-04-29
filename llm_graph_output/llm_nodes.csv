@@ -1,0 +1,23 @@
+node_id,label,name,description,source_files,evidence
+API:/api/fulfillment/create,API,/api/fulfillment/create,,01_平台概览.md,主要接口：`/api/fulfillment/create`
+API:/api/inventory/deduct,API,/api/inventory/deduct,,01_平台概览.md,主要接口：`/api/inventory/reserve`、`/api/inventory/deduct`
+API:/api/inventory/reserve,API,/api/inventory/reserve,,01_平台概览.md,主要接口：`/api/inventory/reserve`、`/api/inventory/deduct`
+API:/api/order/create,API,/api/order/create,创建订单。该接口接收用户、商品、数量、优惠和收货地址信息，生成订单主记录，并触发库存预占和支付单创建。,01_平台概览.md;02_订单服务接口说明.md,主要接口：`/api/order/create`、`/api/order/status` | ## `/api/order/create`\n\n### 功能\n\n创建订单。该接口接收用户、商品、数量、优惠和收货地址信息，生成订单主记录，并触发库存预占和支付单创建。 | ## `/api/order/create`
+API:/api/order/status,API,/api/order/status,查询订单状态。该接口根据订单号返回订单创建、支付、履约和取消状态。,01_平台概览.md;02_订单服务接口说明.md,主要接口：`/api/order/create`、`/api/order/status` | ## `/api/order/status`\n\n### 功能\n\n查询订单状态。该接口根据订单号返回订单创建、支付、履约和取消状态。 | ## `/api/order/status`
+API:/api/payment/callback,API,/api/payment/callback,,01_平台概览.md,主要接口：`/api/payment/create`、`/api/payment/callback`
+API:/api/payment/create,API,/api/payment/create,,01_平台概览.md,主要接口：`/api/payment/create`、`/api/payment/callback`
+DatabaseTable:inventory_reservation,DatabaseTable,inventory_reservation,库存预占表，用于记录已预占的库存。,01_平台概览.md;02_订单服务接口说明.md,主要数据库表：`inventory_reservation` | InventoryService 在订单创建成功后写入 `inventory_reservation` 表。 | - 读取表：`inventory_reservation`
+DatabaseTable:order_main,DatabaseTable,order_main,订单主表，存储订单核心信息。,01_平台概览.md;02_订单服务接口说明.md,主要数据库表：`order_main`、`order_status_history` | OrderService 写入 `order_main` 表，并调用 InventoryService 预占库存。 | PaymentService ... 通知 OrderService 更新 `order_main` 表中的订单状态。
+DatabaseTable:order_status_history,DatabaseTable,order_status_history,订单状态历史表，记录订单所有状态变更，用于排障和审计。,01_平台概览.md;02_订单服务接口说明.md,主要数据库表：`order_main`、`order_status_history` | - 写入表：`order_status_history`\n\n状态变更必须写入 `order_status_history` 表，方便排障和审计。 | - 写入表：`order_status_history`
+DatabaseTable:payment_callback_log,DatabaseTable,payment_callback_log,,01_平台概览.md,主要数据库表：`payment_order`、`payment_callback_log` | PaymentService 在收到支付渠道回调后，会写入 `payment_callback_log` 表，并通知 OrderService 更新 `order_main` 表中的订单状态。
+DatabaseTable:payment_order,DatabaseTable,payment_order,支付单表，存储支付相关订单信息。,01_平台概览.md;02_订单服务接口说明.md,主要数据库表：`payment_order`、`payment_callback_log` | - 读取表：`payment_order`
+ErrorCode:INVENTORY_RESERVE_FAILED,ErrorCode,INVENTORY_RESERVE_FAILED,库存预占失败。,01_平台概览.md;02_订单服务接口说明.md,常见错误码：`INVENTORY_RESERVE_FAILED` | - `INVENTORY_RESERVE_FAILED`：库存预占失败。
+ErrorCode:ORDER_CREATE_PARAM_INVALID,ErrorCode,ORDER_CREATE_PARAM_INVALID,请求参数缺失或格式不正确。,02_订单服务接口说明.md,- `ORDER_CREATE_PARAM_INVALID`：请求参数缺失或格式不正确。
+ErrorCode:PAYMENT_CALLBACK_TIMEOUT,ErrorCode,PAYMENT_CALLBACK_TIMEOUT,,01_平台概览.md,常见错误码：`PAYMENT_CALLBACK_TIMEOUT`、`PAYMENT_SIGNATURE_INVALID`
+ErrorCode:PAYMENT_ORDER_CREATE_FAILED,ErrorCode,PAYMENT_ORDER_CREATE_FAILED,支付单创建失败。,02_订单服务接口说明.md,- `PAYMENT_ORDER_CREATE_FAILED`：支付单创建失败。
+ErrorCode:PAYMENT_SIGNATURE_INVALID,ErrorCode,PAYMENT_SIGNATURE_INVALID,,01_平台概览.md,常见错误码：`PAYMENT_CALLBACK_TIMEOUT`、`PAYMENT_SIGNATURE_INVALID`
+Service:FulfillmentService,Service,FulfillmentService,履约服务负责生成发货单、推送仓库系统和同步物流状态。,01_平台概览.md,履约服务负责生成发货单、推送仓库系统和同步物流状态。 | 主要接口：`/api/fulfillment/create` | OrderService 依赖 PaymentService 获取支付结果，依赖 InventoryService 完成库存预占，依赖 FulfillmentService 创建发货单。
+Service:InventoryService,Service,InventoryService,库存服务负责库存预占、库存扣减和库存回滚。,01_平台概览.md;02_订单服务接口说明.md,库存服务负责库存预占、库存扣减和库存回滚。 | 主要接口：`/api/inventory/reserve`、`/api/inventory/deduct` | OrderService 依赖 PaymentService 获取支付结果，依赖 InventoryService 完成库存预占，依赖 FulfillmentService 创建发货单。
+Service:OrderService,Service,OrderService,订单服务负责创建订单、维护订单状态、查询订单详情和触发履约流程。,01_平台概览.md;02_订单服务接口说明.md,订单服务负责创建订单、维护订单状态、查询订单详情和触发履约流程。 | 主要接口：`/api/order/create`、`/api/order/status` | OrderService 依赖 PaymentService 获取支付结果，依赖 InventoryService 完成库存预占，依赖 FulfillmentService 创建发货单。
+Service:PaymentService,Service,PaymentService,支付服务负责支付单创建、支付渠道回调接收和支付结果同步。,01_平台概览.md;02_订单服务接口说明.md,支付服务负责支付单创建、支付渠道回调接收和支付结果同步。 | 主要接口：`/api/payment/create`、`/api/payment/callback` | OrderService 依赖 PaymentService 获取支付结果，依赖 InventoryService 完成库存预占，依赖 FulfillmentService 创建发货单。
+Team:交易研发组,Team,交易研发组,,02_订单服务接口说明.md,维护团队：交易研发组

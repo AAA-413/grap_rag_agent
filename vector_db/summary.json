@@ -1,0 +1,14 @@
+{
+  "collection": "enterprise_docs",
+  "chunk_count": 69,
+  "vector_dir": "D:\\work\\xiaofuge\\all-in-rag\\rag\\vector_db",
+  "embedding_model": "text-embedding-v4",
+  "source_docs": [
+    "01_平台概览.md",
+    "02_订单服务接口说明.md",
+    "03_支付回调失败排查手册.md",
+    "04_核心数据表说明.md",
+    "05_FAQ与权限流程.md",
+    "06_历史故障复盘.md"
+  ]
+}

@@ -1,0 +1,60 @@
+[
+  {
+    "id": "q1",
+    "question": "PAYMENT_CALLBACK_TIMEOUT 会影响哪些接口和表？",
+    "expected_entities": [
+      "PAYMENT_CALLBACK_TIMEOUT",
+      "/api/payment/callback",
+      "/api/order/status",
+      "payment_callback_log",
+      "order_main"
+    ],
+    "expected_relations": ["AFFECTS"]
+  },
+  {
+    "id": "q2",
+    "question": "支付回调失败应该怎么修复？",
+    "expected_entities": [
+      "支付回调失败排查手册",
+      "重放支付回调",
+      "payment-callback-replay-job",
+      "补偿订单状态",
+      "order-status-compensation-job"
+    ],
+    "expected_relations": ["HAS_RUNBOOK", "FIXED_BY"]
+  },
+  {
+    "id": "q3",
+    "question": "OrderService 依赖哪些服务？",
+    "expected_entities": [
+      "OrderService",
+      "PaymentService",
+      "InventoryService",
+      "FulfillmentService"
+    ],
+    "expected_relations": ["DEPENDS_ON"]
+  },
+  {
+    "id": "q4",
+    "question": "/api/payment/callback 会写入哪张表？",
+    "expected_entities": [
+      "/api/payment/callback",
+      "payment_callback_log"
+    ],
+    "expected_relations": ["WRITES_TABLE"]
+  },
+  {
+    "id": "q5",
+    "question": "INC-20260412-001 关联了哪些服务、接口、表和错误码？",
+    "expected_entities": [
+      "INC-20260412-001",
+      "PaymentService",
+      "OrderService",
+      "/api/payment/callback",
+      "payment_callback_log",
+      "PAYMENT_CALLBACK_TIMEOUT"
+    ],
+    "expected_relations": ["RELATED_TO_INCIDENT", "AFFECTS"]
+  }
+]
+

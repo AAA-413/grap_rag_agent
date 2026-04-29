@@ -1,0 +1,29 @@
+services:
+  neo4j:
+    image: neo4j:5.18
+    container_name: enterprise-rag-neo4j
+    ports:
+      - "17474:7474"
+      - "17687:7687"
+    environment:
+      NEO4J_AUTH: neo4j/enterpriseRag2026
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512m
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - ./graph_output:/import
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p enterpriseRag2026 'RETURN 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  neo4j_data:
+  neo4j_logs:

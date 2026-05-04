@@ -1,0 +1,154 @@
+{
+  "total_docs": 5,
+  "total_nodes": 93,
+  "total_relationships": 109,
+  "per_doc": [
+    {
+      "filename": "01_平台概览.md",
+      "nodes": 24,
+      "relationships": 28,
+      "self_check": {
+        "entity_types_covered": [
+          "Service",
+          "API",
+          "DatabaseTable",
+          "ErrorCode",
+          "Team"
+        ],
+        "relation_types_covered": [
+          "OWNS",
+          "EXPOSES_API",
+          "DEPENDS_ON",
+          "READS_TABLE",
+          "WRITES_TABLE",
+          "HAS_ERROR"
+        ],
+        "orphan_entities": [],
+        "completeness_notes": "实体类型中缺少Runbook、Incident、Solution；关系类型中缺少CALLS_API、AFFECTS、HAS_RUNBOOK、FIXED_BY、RELATED_TO_INCIDENT。所有实体均至少参与一个关系，无孤立实体。整体完整度较低，因为缺失了多个实体类型和关系类型，且部分关系（如DEPENDS_ON、READS_TABLE）可能还有遗漏（例如PaymentService依赖OrderService、InventoryService依赖OrderService等未抽取）。",
+        "completeness_level": "低"
+      },
+      "elapsed_s": 38.285109299991746
+    },
+    {
+      "filename": "02_订单服务接口说明.md",
+      "nodes": 16,
+      "relationships": 16,
+      "self_check": {
+        "entity_types_covered": [
+          "Service",
+          "API",
+          "DatabaseTable",
+          "ErrorCode",
+          "Team"
+        ],
+        "relation_types_covered": [
+          "OWNS",
+          "EXPOSES_API",
+          "DEPENDS_ON",
+          "CALLS_API",
+          "READS_TABLE",
+          "WRITES_TABLE",
+          "HAS_ERROR"
+        ],
+        "orphan_entities": [
+          "InventoryService",
+          "PaymentService",
+          "/api/inventory/reserve",
+          "/api/payment/create",
+          "inventory_reservation",
+          "payment_order",
+          "payment_callback_log",
+          "ORDER_CREATE_PARAM_INVALID",
+          "INVENTORY_RESERVE_FAILED",
+          "PAYMENT_ORDER_CREATE_FAILED"
+        ],
+        "completeness_notes": "实体类型缺少Runbook、Incident、Solution；关系类型缺少AFFECTS、HAS_RUNBOOK、FIXED_BY、RELATED_TO_INCIDENT。多个实体（如InventoryService、PaymentService、各API、DatabaseTable、ErrorCode）未参与任何关系，形成孤立节点。整体抽取仅覆盖了部分Service和API的调用与读写关系，缺失错误影响、事故、解决方案、Runbook等关键知识，完整性较低。",
+        "completeness_level": "低"
+      },
+      "elapsed_s": 23.279509200016037
+    },
+    {
+      "filename": "04_核心数据表说明.md",
+      "nodes": 17,
+      "relationships": 16,
+      "self_check": {
+        "entity_types_covered": [
+          "Service",
+          "API",
+          "DatabaseTable",
+          "ErrorCode",
+          "Team"
+        ],
+        "relation_types_covered": [
+          "OWNS",
+          "EXPOSES_API",
+          "WRITES_TABLE",
+          "HAS_ERROR"
+        ],
+        "orphan_entities": [],
+        "completeness_notes": "实体类型中缺少Runbook、Solution、Incident；关系类型中缺少DEPENDS_ON、CALLS_API、READS_TABLE、AFFECTS、HAS_RUNBOOK、FIXED_BY、RELATED_TO_INCIDENT。所有已抽取实体均有关联关系，无孤立实体。整体完整度较低，因为缺失了多种实体和关系类型，可能文档中包含了这些信息但未被抽取。",
+        "completeness_level": "低"
+      },
+      "elapsed_s": 24.32063610001933
+    },
+    {
+      "filename": "05_FAQ与权限流程.md",
+      "nodes": 16,
+      "relationships": 15,
+      "self_check": {
+        "entity_types_covered": [
+          "Service",
+          "API",
+          "DatabaseTable",
+          "ErrorCode",
+          "Solution",
+          "Team"
+        ],
+        "relation_types_covered": [
+          "OWNS",
+          "READS_TABLE",
+          "HAS_ERROR",
+          "FIXED_BY"
+        ],
+        "orphan_entities": [
+          "数据平台组"
+        ],
+        "completeness_notes": "实体类型中缺少Runbook和Incident；关系类型中缺少EXPOSES_API、DEPENDS_ON、CALLS_API、WRITES_TABLE、AFFECTS、HAS_RUNBOOK、RELATED_TO_INCIDENT；存在孤立实体'数据平台组'（仅作为Team实体，无任何关系连接）；整体覆盖度不足，尤其是缺少Runbook和Incident相关实体及关系，以及服务间依赖、API调用等关键关系。",
+        "completeness_level": "低"
+      },
+      "elapsed_s": 32.46681690000696
+    },
+    {
+      "filename": "07_运维手册_Confluence导出.md",
+      "nodes": 20,
+      "relationships": 34,
+      "self_check": {
+        "entity_types_covered": [
+          "Service",
+          "API",
+          "DatabaseTable",
+          "ErrorCode",
+          "Runbook",
+          "Solution",
+          "Team"
+        ],
+        "relation_types_covered": [
+          "OWNS",
+          "EXPOSES_API",
+          "READS_TABLE",
+          "WRITES_TABLE",
+          "HAS_ERROR",
+          "AFFECTS",
+          "HAS_RUNBOOK",
+          "FIXED_BY"
+        ],
+        "orphan_entities": [
+          "数据组"
+        ],
+        "completeness_notes": "实体类型中缺少Incident类型，文档中提到了故障/事件但未抽取为Incident实体。关系类型中缺少CALLS_API、RELATED_TO_INCIDENT，且DEPENDS_ON关系也未出现。存在孤立实体'数据组'，该实体没有任何关系连接。整体上实体抽取较完整，但关系覆盖不足，尤其是缺少Incident相关的关系链。",
+        "completeness_level": "中"
+      },
+      "elapsed_s": 41.964461600000504
+    }
+  ]
+}

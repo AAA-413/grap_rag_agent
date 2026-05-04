@@ -1,302 +1,66 @@
 {
-  "llm_node_count": 22,
-  "rule_node_count": 37,
-  "node_overlap": 22,
-  "llm_only_nodes": [],
-  "rule_only_nodes": [
-    "DatabaseTable:fulfillment_order",
-    "Incident:历史故障复盘：支付回调延迟导致订单状态未更新",
-    "Runbook:支付回调失败排查手册",
-    "Service:AppGateway",
+  "rule_nodes": 32,
+  "llm_nodes": 38,
+  "node_overlap": 30,
+  "node_llm_only": 8,
+  "node_rule_only": 2,
+  "node_precision": 0.7895,
+  "node_recall": 0.9375,
+  "node_f1": 0.8571,
+  "rule_relationships": 45,
+  "llm_relationships": 76,
+  "rel_overlap": 35,
+  "rel_llm_only": 41,
+  "rel_rule_only": 10,
+  "rel_precision": 0.4605,
+  "rel_recall": 0.7778,
+  "rel_f1": 0.5785,
+  "llm_only_nodes_sample": [
+    "Solution:payment-callback-replay-job",
+    "Solution:削峰队列",
+    "Team:数据组",
+    "Solution:扩容 PaymentService 线程池",
+    "Solution:order-status-compensation-job",
+    "ErrorCode:NETWORK_ERROR",
+    "Runbook:运维手册：支付回调故障处理（Confluence 导出）",
+    "ErrorCode:SIGNATURE_INVALID"
+  ],
+  "rule_only_nodes_sample": [
     "Service:CustomerServiceConsole",
-    "Solution:增加队列削峰能力",
-    "Solution:扩容 PaymentService 实例",
-    "Solution:补偿订单状态",
-    "Solution:重放支付回调",
-    "Team:SRE 值班组",
-    "Team:供应链研发组",
-    "Team:客服运营组",
-    "Team:履约研发组",
-    "Team:支付研发组",
-    "Team:数据平台组"
+    "Service:AppGateway"
   ],
-  "llm_relationship_count": 30,
-  "rule_relationship_count": 85,
-  "relationship_overlap": 26,
-  "llm_only_relationships": [
-    [
-      "API:/api/order/create",
-      "HAS_ERROR",
-      "ErrorCode:INVENTORY_RESERVE_FAILED"
-    ],
-    [
-      "API:/api/order/create",
-      "HAS_ERROR",
-      "ErrorCode:ORDER_CREATE_PARAM_INVALID"
-    ],
-    [
-      "API:/api/order/create",
-      "HAS_ERROR",
-      "ErrorCode:PAYMENT_ORDER_CREATE_FAILED"
-    ],
-    [
-      "Service:PaymentService",
-      "READS_TABLE",
-      "DatabaseTable:payment_callback_log"
-    ]
+  "llm_only_rels_sample": [
+    "Service:PaymentService|HAS_ERROR|ErrorCode:NETWORK_ERROR",
+    "Service:PaymentService|READS_TABLE|DatabaseTable:payment_order",
+    "API:/api/order/create|HAS_ERROR|ErrorCode:PAYMENT_ORDER_CREATE_FAILED",
+    "Team:支付研发组|OWNS|ErrorCode:PAYMENT_CALLBACK_TIMEOUT",
+    "ErrorCode:PAYMENT_CALLBACK_TIMEOUT|FIXED_BY|Solution:order-status-compensation-job",
+    "Team:支付研发组|OWNS|Runbook:运维手册：支付回调故障处理（Confluence 导出）",
+    "ErrorCode:PAYMENT_CALLBACK_TIMEOUT|AFFECTS|Service:PaymentService",
+    "Runbook:运维手册：支付回调故障处理（Confluence 导出）|FIXED_BY|Solution:order-status-compensation-job",
+    "Team:数据平台组|OWNS|Service:InventoryService",
+    "ErrorCode:PAYMENT_CALLBACK_TIMEOUT|HAS_RUNBOOK|Runbook:运维手册：支付回调故障处理（Confluence 导出）",
+    "API:/api/order/create|HAS_ERROR|ErrorCode:ORDER_CREATE_PARAM_INVALID",
+    "Team:交易研发组|OWNS|Solution:order-status-compensation-job",
+    "Service:InventoryService|READS_TABLE|DatabaseTable:inventory_reservation",
+    "Team:SRE 值班组|OWNS|Service:InventoryService",
+    "Team:SRE 值班组|OWNS|Service:PaymentService",
+    "Team:SRE 值班组|OWNS|ErrorCode:NETWORK_ERROR",
+    "ErrorCode:PAYMENT_CALLBACK_TIMEOUT|FIXED_BY|Solution:补偿订单状态",
+    "Team:支付研发组|OWNS|Solution:削峰队列",
+    "Team:支付研发组|OWNS|ErrorCode:NETWORK_ERROR",
+    "Service:PaymentService|HAS_RUNBOOK|Runbook:运维手册：支付回调故障处理（Confluence 导出）"
   ],
-  "rule_only_relationships": [
-    [
-      "API:/api/inventory/reserve",
-      "READS_TABLE",
-      "DatabaseTable:inventory_reservation"
-    ],
-    [
-      "API:/api/order/create",
-      "CALLS_API",
-      "API:/api/inventory/reserve"
-    ],
-    [
-      "API:/api/order/create",
-      "CALLS_API",
-      "API:/api/payment/create"
-    ],
-    [
-      "API:/api/order/create",
-      "READS_TABLE",
-      "DatabaseTable:order_main"
-    ],
-    [
-      "API:/api/order/create",
-      "READS_TABLE",
-      "DatabaseTable:order_status_history"
-    ],
-    [
-      "API:/api/order/status",
-      "RELATED_TO_INCIDENT",
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新"
-    ],
-    [
-      "API:/api/payment/callback",
-      "RELATED_TO_INCIDENT",
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新"
-    ],
-    [
-      "API:/api/payment/callback",
-      "WRITES_TABLE",
-      "DatabaseTable:payment_callback_log"
-    ],
-    [
-      "API:/api/payment/create",
-      "WRITES_TABLE",
-      "DatabaseTable:payment_order"
-    ],
-    [
-      "DatabaseTable:order_main",
-      "RELATED_TO_INCIDENT",
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新"
-    ],
-    [
-      "DatabaseTable:order_status_history",
-      "RELATED_TO_INCIDENT",
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新"
-    ],
-    [
-      "DatabaseTable:payment_callback_log",
-      "RELATED_TO_INCIDENT",
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新"
-    ],
-    [
-      "ErrorCode:INVENTORY_RESERVE_FAILED",
-      "AFFECTS",
-      "DatabaseTable:inventory_reservation"
-    ],
-    [
-      "ErrorCode:PAYMENT_CALLBACK_TIMEOUT",
-      "AFFECTS",
-      "API:/api/order/status"
-    ],
-    [
-      "ErrorCode:PAYMENT_CALLBACK_TIMEOUT",
-      "AFFECTS",
-      "API:/api/payment/callback"
-    ],
-    [
-      "ErrorCode:PAYMENT_CALLBACK_TIMEOUT",
-      "AFFECTS",
-      "DatabaseTable:order_main"
-    ],
-    [
-      "ErrorCode:PAYMENT_CALLBACK_TIMEOUT",
-      "AFFECTS",
-      "DatabaseTable:payment_callback_log"
-    ],
-    [
-      "ErrorCode:PAYMENT_CALLBACK_TIMEOUT",
-      "FIXED_BY",
-      "Solution:重放支付回调"
-    ],
-    [
-      "ErrorCode:PAYMENT_CALLBACK_TIMEOUT",
-      "HAS_RUNBOOK",
-      "Runbook:支付回调失败排查手册"
-    ],
-    [
-      "ErrorCode:PAYMENT_CALLBACK_TIMEOUT",
-      "RELATED_TO_INCIDENT",
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新"
-    ],
-    [
-      "ErrorCode:PAYMENT_SIGNATURE_INVALID",
-      "AFFECTS",
-      "API:/api/payment/callback"
-    ],
-    [
-      "ErrorCode:PAYMENT_SIGNATURE_INVALID",
-      "AFFECTS",
-      "DatabaseTable:payment_callback_log"
-    ],
-    [
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新",
-      "AFFECTS",
-      "API:/api/order/status"
-    ],
-    [
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新",
-      "AFFECTS",
-      "API:/api/payment/callback"
-    ],
-    [
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新",
-      "AFFECTS",
-      "DatabaseTable:order_main"
-    ],
-    [
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新",
-      "AFFECTS",
-      "DatabaseTable:order_status_history"
-    ],
-    [
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新",
-      "AFFECTS",
-      "DatabaseTable:payment_callback_log"
-    ],
-    [
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新",
-      "AFFECTS",
-      "Service:OrderService"
-    ],
-    [
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新",
-      "AFFECTS",
-      "Service:PaymentService"
-    ],
-    [
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新",
-      "FIXED_BY",
-      "Solution:增加队列削峰能力"
-    ],
-    [
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新",
-      "FIXED_BY",
-      "Solution:扩容 PaymentService 实例"
-    ],
-    [
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新",
-      "FIXED_BY",
-      "Solution:补偿订单状态"
-    ],
-    [
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新",
-      "FIXED_BY",
-      "Solution:重放支付回调"
-    ],
-    [
-      "Runbook:支付回调失败排查手册",
-      "FIXED_BY",
-      "Solution:补偿订单状态"
-    ],
-    [
-      "Runbook:支付回调失败排查手册",
-      "FIXED_BY",
-      "Solution:重放支付回调"
-    ],
-    [
-      "Service:FulfillmentService",
-      "WRITES_TABLE",
-      "DatabaseTable:fulfillment_order"
-    ],
-    [
-      "Service:OrderService",
-      "HAS_RUNBOOK",
-      "Runbook:支付回调失败排查手册"
-    ],
-    [
-      "Service:OrderService",
-      "READS_TABLE",
-      "DatabaseTable:inventory_reservation"
-    ],
-    [
-      "Service:OrderService",
-      "READS_TABLE",
-      "DatabaseTable:order_status_history"
-    ],
-    [
-      "Service:OrderService",
-      "READS_TABLE",
-      "DatabaseTable:payment_order"
-    ],
-    [
-      "Service:OrderService",
-      "RELATED_TO_INCIDENT",
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新"
-    ],
-    [
-      "Service:OrderService",
-      "WRITES_TABLE",
-      "DatabaseTable:order_status_history"
-    ],
-    [
-      "Service:PaymentService",
-      "DEPENDS_ON",
-      "Service:OrderService"
-    ],
-    [
-      "Service:PaymentService",
-      "HAS_RUNBOOK",
-      "Runbook:支付回调失败排查手册"
-    ],
-    [
-      "Service:PaymentService",
-      "RELATED_TO_INCIDENT",
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新"
-    ],
-    [
-      "Service:PaymentService",
-      "WRITES_TABLE",
-      "DatabaseTable:order_main"
-    ],
-    [
-      "Service:PaymentService",
-      "WRITES_TABLE",
-      "DatabaseTable:payment_order"
-    ],
-    [
-      "Team:SRE 值班组",
-      "OWNS",
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新"
-    ],
-    [
-      "Team:SRE 值班组",
-      "OWNS",
-      "Runbook:支付回调失败排查手册"
-    ],
-    [
-      "Team:交易研发组",
-      "OWNS",
-      "Incident:历史故障复盘：支付回调延迟导致订单状态未更新"
-    ]
-  ],
-  "node_recall_against_rule": 0.5946,
-  "relationship_recall_against_rule": 0.3059
+  "rule_only_rels_sample": [
+    "API:/api/order/create|READS_TABLE|DatabaseTable:order_main",
+    "ErrorCode:INVENTORY_RESERVE_FAILED|AFFECTS|DatabaseTable:inventory_reservation",
+    "Service:OrderService|READS_TABLE|DatabaseTable:payment_order",
+    "API:/api/order/create|READS_TABLE|DatabaseTable:order_status_history",
+    "Service:PaymentService|WRITES_TABLE|DatabaseTable:order_main",
+    "Service:OrderService|READS_TABLE|DatabaseTable:inventory_reservation",
+    "API:/api/payment/create|WRITES_TABLE|DatabaseTable:payment_order",
+    "Service:PaymentService|DEPENDS_ON|Service:OrderService",
+    "API:/api/inventory/reserve|READS_TABLE|DatabaseTable:inventory_reservation",
+    "Service:FulfillmentService|WRITES_TABLE|DatabaseTable:fulfillment_order"
+  ]
 }

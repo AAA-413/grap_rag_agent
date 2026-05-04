@@ -156,7 +156,10 @@ def build_vector_db(reset: bool = True) -> None:
             pass
     collection = client.get_or_create_collection(
         COLLECTION_NAME,
-        metadata={"description": "Enterprise document chunks for hybrid Graph RAG"},
+        metadata={
+            "description": "Enterprise document chunks for hybrid Graph RAG",
+            "hnsw:space": "cosine",
+        },
     )
     collection.add(
         ids=[chunk.chunk_id for chunk in chunks],

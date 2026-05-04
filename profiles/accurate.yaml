@@ -1,0 +1,21 @@
+# Accurate profile: up to 2 rounds, full verification, higher quality
+models:
+  qa:
+    provider: deepseek
+    model: deepseek-chat
+    api_key_env: DEEPSEEK_API_KEY
+    base_url: https://api.deepseek.com/v1
+
+agents:
+  max_rounds: 2
+  retry: 3
+  timeout_seconds: 30
+  temperature: 0.0
+
+retrieval:
+  vector_top_k: 8
+  parallel_timeout_seconds: 15
+
+trace:
+  db_path: data/trace.sqlite3
+  auto_report: true

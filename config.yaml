@@ -1,0 +1,65 @@
+# ── 模型配置 ──
+models:
+  kg:
+    provider: deepseek
+    model: deepseek-chat  # DeepSeek-V4-Pro 对应 deepseek-chat
+    api_key_env: DEEPSEEK_API_KEY
+    base_url: https://api.deepseek.com/v1
+  qa:
+    provider: deepseek
+    model: deepseek-chat  # DeepSeek-V4-Flash，同 endpoint 不同 model name
+    api_key_env: DEEPSEEK_API_KEY
+    base_url: https://api.deepseek.com/v1
+  fallback:
+    provider: bailian
+    model: qwen-plus
+    api_key_env: BAILIAN_API_KEY
+    base_url_env: BAILIAN_BASE_URL
+  embedding:
+    provider: bailian
+    model: text-embedding-v4
+    api_key_env: BAILIAN_API_KEY
+    base_url_env: BAILIAN_BASE_URL
+
+# ── Agent 参数 ──
+agents:
+  max_rounds: 2
+  retry: 3
+  timeout_seconds: 30
+  temperature: 0.1
+  max_tokens: 4096
+  planner:
+    temperature: 0.1
+    max_tokens: 2048
+  cypher:
+    temperature: 0.0
+    max_tokens: 2048
+  answer:
+    temperature: 0.3
+    max_tokens: 4096
+  verifier:
+    temperature: 0.0
+    max_tokens: 4096
+
+# ── 检索参数 ──
+retrieval:
+  vector_top_k: 6
+  parallel_timeout_seconds: 10
+
+# ── Trace ──
+trace:
+  db_path: data/trace.sqlite3
+  auto_report: true
+
+# ── Neo4j ──
+neo4j:
+  user_env: NEO4J_USER
+  password_env: NEO4J_PASSWORD
+  uri: bolt://localhost:17687
+
+# ── 路径 ──
+paths:
+  enterprise_docs: enterprise_docs
+  graph_output: graph_output
+  llm_graph_output: llm_graph_output
+  vector_db: vector_db

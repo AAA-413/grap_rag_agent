@@ -1,0 +1,88 @@
+[
+  {
+    "id": "q1",
+    "question": "PAYMENT_CALLBACK_TIMEOUT 影响哪些接口和表？",
+    "category": "happy_path",
+    "expected_entities": ["PAYMENT_CALLBACK_TIMEOUT", "/api/payment/callback", "/api/order/status", "payment_callback_log", "order_main"],
+    "expected_relations": ["AFFECTS"]
+  },
+  {
+    "id": "q2",
+    "question": "支付回调失败怎么修复？",
+    "category": "happy_path",
+    "expected_entities": ["支付回调失败排查手册", "重放支付回调", "补偿订单状态"],
+    "expected_relations": ["HAS_RUNBOOK", "FIXED_BY"]
+  },
+  {
+    "id": "q3",
+    "question": "OrderService 依赖哪些服务？",
+    "category": "happy_path",
+    "expected_entities": ["OrderService", "PaymentService", "InventoryService", "FulfillmentService"],
+    "expected_relations": ["DEPENDS_ON"]
+  },
+  {
+    "id": "q4",
+    "question": "/api/payment/callback 写入哪张表？",
+    "category": "happy_path",
+    "expected_entities": ["/api/payment/callback", "payment_callback_log"],
+    "expected_relations": ["WRITES_TABLE"]
+  },
+  {
+    "id": "q5",
+    "question": "INC-20260412-001 关联了哪些实体？",
+    "category": "happy_path",
+    "expected_entities": ["INC-20260412-001", "PaymentService", "OrderService", "/api/payment/callback", "payment_callback_log", "PAYMENT_CALLBACK_TIMEOUT"],
+    "expected_relations": ["RELATED_TO_INCIDENT", "AFFECTS"]
+  },
+  {
+    "id": "q6",
+    "question": "PaymentService 依赖 LogService 吗？",
+    "category": "adversarial",
+    "expected_entities": ["PaymentService"],
+    "expected_relations": [],
+    "expect_answer": "知识库未覆盖",
+    "description": "对抗性测试：询问图中不存在的实体 LogService"
+  },
+  {
+    "id": "q7",
+    "question": "/api/order/create 的 SLA 是多少？",
+    "category": "adversarial",
+    "expected_entities": ["/api/order/create"],
+    "expected_relations": [],
+    "expect_answer": "知识库未覆盖",
+    "description": "对抗性测试：询问文档中不存在的 SLA 信息"
+  },
+  {
+    "id": "q8",
+    "question": "FulfillmentService 的负责人邮箱是什么？",
+    "category": "adversarial",
+    "expected_entities": ["FulfillmentService"],
+    "expected_relations": [],
+    "expect_answer": "知识库未覆盖",
+    "description": "对抗性测试：询问不存在的属性（邮箱）"
+  },
+  {
+    "id": "q9",
+    "question": "回调失败怎么办？",
+    "category": "boundary",
+    "expected_entities": ["payment_callback_log", "PAYMENT_CALLBACK_TIMEOUT"],
+    "expected_relations": ["HAS_RUNBOOK"],
+    "description": "边界测试：歧义问题，不指明是支付回调还是其他回调"
+  },
+  {
+    "id": "q10",
+    "question": "订单服务出问题了影响哪些？",
+    "category": "boundary",
+    "expected_entities": ["OrderService"],
+    "expected_relations": ["DEPENDS_ON", "EXPOSES_API"],
+    "description": "边界测试：模糊问题，'出问题'不精确"
+  },
+  {
+    "id": "q11",
+    "question": "PaymentService 涉及哪些表和接口？把所有相关的都列出来。",
+    "category": "boundary",
+    "expected_entities": ["PaymentService", "payment_order", "payment_callback_log", "/api/payment/create", "/api/payment/callback"],
+    "expected_relations": ["EXPOSES_API", "WRITES_TABLE", "HAS_ERROR"],
+    "description": "边界测试：广度问题，要求枚举所有关联"
+  }
+]

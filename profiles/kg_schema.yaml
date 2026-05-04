@@ -1,0 +1,147 @@
+# ── Knowledge Graph Schema Configuration ──
+# Customize this file for different enterprises/domains.
+# All LLM extraction prompts are generated from this schema.
+
+node_labels:
+  Service:
+    description: 微服务/业务模块
+    attributes: [name, owner, description, source_files, evidence]
+  API:
+    description: 接口/端点
+    attributes: [name, description, source_files, evidence]
+  DatabaseTable:
+    description: 数据库表
+    attributes: [name, description, source_files, evidence]
+  ErrorCode:
+    description: 错误码
+    attributes: [name, description, source_files, evidence]
+  Runbook:
+    description: 排查手册/运维手册
+    attributes: [name, description, source_files, evidence]
+  Incident:
+    description: 历史故障
+    attributes: [name, incident_id, description, source_files, evidence]
+  Solution:
+    description: 修复方案/工具
+    attributes: [name, tool, description, source_files, evidence]
+  Team:
+    description: 团队/组织
+    attributes: [name, responsibility, source_files, evidence]
+
+relationship_types:
+  OWNS:
+    description: 团队拥有/负责某个实体
+    from: [Team]
+    to: [Service, ErrorCode, Runbook, Solution, Incident]
+  EXPOSES_API:
+    description: 服务暴露接口
+    from: [Service]
+    to: [API]
+  DEPENDS_ON:
+    description: 服务之间依赖
+    from: [Service]
+    to: [Service]
+  CALLS_API:
+    description: 接口调用接口
+    from: [API]
+    to: [API]
+  READS_TABLE:
+    description: 读取数据库表
+    from: [Service, API]
+    to: [DatabaseTable]
+  WRITES_TABLE:
+    description: 写入数据库表
+    from: [Service, API]
+    to: [DatabaseTable]
+  HAS_ERROR:
+    description: 服务/接口可能产生错误码
+    from: [Service, API]
+    to: [ErrorCode]
+  AFFECTS:
+    description: 错误码/故障影响范围
+    from: [ErrorCode, Incident]
+    to: [Service, API, DatabaseTable]
+  HAS_RUNBOOK:
+    description: 关联排查手册
+    from: [Service, ErrorCode]
+    to: [Runbook]
+  FIXED_BY:
+    description: 通过方案修复
+    from: [ErrorCode, Incident, Runbook]
+    to: [Solution]
+  RELATED_TO_INCIDENT:
+    description: 关联到历史故障
+    from: [Service, API, DatabaseTable, ErrorCode]
+    to: [Incident]
+
+# ── Known entities for this domain (used in few-shot and validation) ──
+known_entities:
+  Service:
+    - OrderService
+    - PaymentService
+    - InventoryService
+    - FulfillmentService
+    - AppGateway
+    - CustomerServiceConsole
+  API:
+    - /api/order/create
+    - /api/order/status
+    - /api/payment/create
+    - /api/payment/callback
+    - /api/inventory/reserve
+    - /api/inventory/deduct
+    - /api/fulfillment/create
+  DatabaseTable:
+    - order_main
+    - order_status_history
+    - payment_order
+    - payment_callback_log
+    - inventory_reservation
+    - fulfillment_order
+  ErrorCode:
+    - PAYMENT_CALLBACK_TIMEOUT
+    - PAYMENT_SIGNATURE_INVALID
+    - INVENTORY_RESERVE_FAILED
+    - ORDER_CREATE_PARAM_INVALID
+    - PAYMENT_ORDER_CREATE_FAILED
+  Runbook:
+    - 支付回调失败排查手册
+  Incident:
+    - INC-20260412-001
+  Solution:
+    - 重放支付回调
+    - 补偿订单状态
+    - 扩容 PaymentService 实例
+    - 增加队列削峰能力
+  Team:
+    - 交易研发组
+    - 支付研发组
+    - 供应链研发组
+    - 履约研发组
+    - SRE 值班组
+    - 数据平台组
+    - 客服运营组
+
+# ── Entity aliases: canonical_name -> [alias1, alias2, ...] ──
+# These are merged during entity resolution.
+entity_aliases:
+  OrderService: [订单服务]
+  PaymentService: [支付服务]
+  InventoryService: [库存服务]
+  FulfillmentService: [履约服务]
+
+# ── Cypher safety constraints ──
+cypher:
+  forbidden_keywords:
+    - CREATE
+    - MERGE
+    - DELETE
+    - DETACH
+    - SET
+    - REMOVE
+    - DROP
+    - LOAD
+    - CALL
+    - CREATE CONSTRAINT
+    - CREATE INDEX
+  required_keywords: [RETURN, MATCH]

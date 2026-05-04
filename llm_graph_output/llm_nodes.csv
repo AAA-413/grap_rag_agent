@@ -1,23 +1,94 @@
-node_id,label,name,description,source_files,evidence
-API:/api/fulfillment/create,API,/api/fulfillment/create,,01_平台概览.md,主要接口：`/api/fulfillment/create`
-API:/api/inventory/deduct,API,/api/inventory/deduct,,01_平台概览.md,主要接口：`/api/inventory/reserve`、`/api/inventory/deduct`
-API:/api/inventory/reserve,API,/api/inventory/reserve,,01_平台概览.md,主要接口：`/api/inventory/reserve`、`/api/inventory/deduct`
-API:/api/order/create,API,/api/order/create,创建订单。该接口接收用户、商品、数量、优惠和收货地址信息，生成订单主记录，并触发库存预占和支付单创建。,01_平台概览.md;02_订单服务接口说明.md,主要接口：`/api/order/create`、`/api/order/status` | ## `/api/order/create`\n\n### 功能\n\n创建订单。该接口接收用户、商品、数量、优惠和收货地址信息，生成订单主记录，并触发库存预占和支付单创建。 | ## `/api/order/create`
-API:/api/order/status,API,/api/order/status,查询订单状态。该接口根据订单号返回订单创建、支付、履约和取消状态。,01_平台概览.md;02_订单服务接口说明.md,主要接口：`/api/order/create`、`/api/order/status` | ## `/api/order/status`\n\n### 功能\n\n查询订单状态。该接口根据订单号返回订单创建、支付、履约和取消状态。 | ## `/api/order/status`
-API:/api/payment/callback,API,/api/payment/callback,,01_平台概览.md,主要接口：`/api/payment/create`、`/api/payment/callback`
-API:/api/payment/create,API,/api/payment/create,,01_平台概览.md,主要接口：`/api/payment/create`、`/api/payment/callback`
-DatabaseTable:inventory_reservation,DatabaseTable,inventory_reservation,库存预占表，用于记录已预占的库存。,01_平台概览.md;02_订单服务接口说明.md,主要数据库表：`inventory_reservation` | InventoryService 在订单创建成功后写入 `inventory_reservation` 表。 | - 读取表：`inventory_reservation`
-DatabaseTable:order_main,DatabaseTable,order_main,订单主表，存储订单核心信息。,01_平台概览.md;02_订单服务接口说明.md,主要数据库表：`order_main`、`order_status_history` | OrderService 写入 `order_main` 表，并调用 InventoryService 预占库存。 | PaymentService ... 通知 OrderService 更新 `order_main` 表中的订单状态。
-DatabaseTable:order_status_history,DatabaseTable,order_status_history,订单状态历史表，记录订单所有状态变更，用于排障和审计。,01_平台概览.md;02_订单服务接口说明.md,主要数据库表：`order_main`、`order_status_history` | - 写入表：`order_status_history`\n\n状态变更必须写入 `order_status_history` 表，方便排障和审计。 | - 写入表：`order_status_history`
-DatabaseTable:payment_callback_log,DatabaseTable,payment_callback_log,,01_平台概览.md,主要数据库表：`payment_order`、`payment_callback_log` | PaymentService 在收到支付渠道回调后，会写入 `payment_callback_log` 表，并通知 OrderService 更新 `order_main` 表中的订单状态。
-DatabaseTable:payment_order,DatabaseTable,payment_order,支付单表，存储支付相关订单信息。,01_平台概览.md;02_订单服务接口说明.md,主要数据库表：`payment_order`、`payment_callback_log` | - 读取表：`payment_order`
-ErrorCode:INVENTORY_RESERVE_FAILED,ErrorCode,INVENTORY_RESERVE_FAILED,库存预占失败。,01_平台概览.md;02_订单服务接口说明.md,常见错误码：`INVENTORY_RESERVE_FAILED` | - `INVENTORY_RESERVE_FAILED`：库存预占失败。
-ErrorCode:ORDER_CREATE_PARAM_INVALID,ErrorCode,ORDER_CREATE_PARAM_INVALID,请求参数缺失或格式不正确。,02_订单服务接口说明.md,- `ORDER_CREATE_PARAM_INVALID`：请求参数缺失或格式不正确。
-ErrorCode:PAYMENT_CALLBACK_TIMEOUT,ErrorCode,PAYMENT_CALLBACK_TIMEOUT,,01_平台概览.md,常见错误码：`PAYMENT_CALLBACK_TIMEOUT`、`PAYMENT_SIGNATURE_INVALID`
-ErrorCode:PAYMENT_ORDER_CREATE_FAILED,ErrorCode,PAYMENT_ORDER_CREATE_FAILED,支付单创建失败。,02_订单服务接口说明.md,- `PAYMENT_ORDER_CREATE_FAILED`：支付单创建失败。
-ErrorCode:PAYMENT_SIGNATURE_INVALID,ErrorCode,PAYMENT_SIGNATURE_INVALID,,01_平台概览.md,常见错误码：`PAYMENT_CALLBACK_TIMEOUT`、`PAYMENT_SIGNATURE_INVALID`
-Service:FulfillmentService,Service,FulfillmentService,履约服务负责生成发货单、推送仓库系统和同步物流状态。,01_平台概览.md,履约服务负责生成发货单、推送仓库系统和同步物流状态。 | 主要接口：`/api/fulfillment/create` | OrderService 依赖 PaymentService 获取支付结果，依赖 InventoryService 完成库存预占，依赖 FulfillmentService 创建发货单。
-Service:InventoryService,Service,InventoryService,库存服务负责库存预占、库存扣减和库存回滚。,01_平台概览.md;02_订单服务接口说明.md,库存服务负责库存预占、库存扣减和库存回滚。 | 主要接口：`/api/inventory/reserve`、`/api/inventory/deduct` | OrderService 依赖 PaymentService 获取支付结果，依赖 InventoryService 完成库存预占，依赖 FulfillmentService 创建发货单。
-Service:OrderService,Service,OrderService,订单服务负责创建订单、维护订单状态、查询订单详情和触发履约流程。,01_平台概览.md;02_订单服务接口说明.md,订单服务负责创建订单、维护订单状态、查询订单详情和触发履约流程。 | 主要接口：`/api/order/create`、`/api/order/status` | OrderService 依赖 PaymentService 获取支付结果，依赖 InventoryService 完成库存预占，依赖 FulfillmentService 创建发货单。
-Service:PaymentService,Service,PaymentService,支付服务负责支付单创建、支付渠道回调接收和支付结果同步。,01_平台概览.md;02_订单服务接口说明.md,支付服务负责支付单创建、支付渠道回调接收和支付结果同步。 | 主要接口：`/api/payment/create`、`/api/payment/callback` | OrderService 依赖 PaymentService 获取支付结果，依赖 InventoryService 完成库存预占，依赖 FulfillmentService 创建发货单。
-Team:交易研发组,Team,交易研发组,,02_订单服务接口说明.md,维护团队：交易研发组
+node_id,label,name,source_files,evidence
+Service:OrderService,Service,OrderService,01_平台概览.md,订单服务负责创建订单、维护订单状态、查询订单详情和触发履约流程。 | 服务名称：OrderService | 服务负责人：交易研发组
+Service:PaymentService,Service,PaymentService,01_平台概览.md,支付服务负责支付单创建、支付渠道回调接收和支付结果同步。 | 服务名称：PaymentService | 服务负责人：支付研发组
+Service:InventoryService,Service,InventoryService,01_平台概览.md,库存服务负责库存预占、库存扣减和库存回滚。 | 服务名称：InventoryService | 服务负责人：供应链研发组
+Service:FulfillmentService,Service,FulfillmentService,01_平台概览.md,履约服务负责生成发货单、推送仓库系统和同步物流状态。 | 服务名称：FulfillmentService | 服务负责人：履约研发组
+API:/api/order/create,API,/api/order/create,01_平台概览.md,主要接口：/api/order/create、/api/order/status | 用户提交订单，请求进入 /api/order/create。
+API:/api/order/status,API,/api/order/status,01_平台概览.md,主要接口：/api/order/create、/api/order/status
+API:/api/payment/create,API,/api/payment/create,01_平台概览.md,主要接口：/api/payment/create、/api/payment/callback
+API:/api/payment/callback,API,/api/payment/callback,01_平台概览.md,主要接口：/api/payment/create、/api/payment/callback | 支付渠道回调 /api/payment/callback。
+API:/api/inventory/reserve,API,/api/inventory/reserve,01_平台概览.md,主要接口：/api/inventory/reserve、/api/inventory/deduct
+API:/api/inventory/deduct,API,/api/inventory/deduct,01_平台概览.md,主要接口：/api/inventory/reserve、/api/inventory/deduct
+API:/api/fulfillment/create,API,/api/fulfillment/create,01_平台概览.md,主要接口：/api/fulfillment/create
+DatabaseTable:order_main,DatabaseTable,order_main,01_平台概览.md,主要数据库表：order_main、order_status_history | PaymentService 在收到支付渠道回调后，会写入 payment_callback_log 表，并通知 OrderService 更新 order_main 表中的订单状态。 | OrderService 写入 order_main 表，并调用 InventoryService 预占库存。
+DatabaseTable:order_status_history,DatabaseTable,order_status_history,01_平台概览.md,主要数据库表：order_main、order_status_history
+DatabaseTable:payment_order,DatabaseTable,payment_order,01_平台概览.md,主要数据库表：payment_order、payment_callback_log
+DatabaseTable:payment_callback_log,DatabaseTable,payment_callback_log,01_平台概览.md,主要数据库表：payment_order、payment_callback_log | PaymentService 在收到支付渠道回调后，会写入 payment_callback_log 表，并通知 OrderService 更新 order_main 表中的订单状态。 | PaymentService 写入 payment_callback_log，再通知 OrderService 更新订单状态。
+DatabaseTable:inventory_reservation,DatabaseTable,inventory_reservation,01_平台概览.md,主要数据库表：inventory_reservation | InventoryService 在订单创建成功后写入 inventory_reservation 表。
+DatabaseTable:fulfillment_order,DatabaseTable,fulfillment_order,01_平台概览.md,主要数据库表：fulfillment_order
+ErrorCode:PAYMENT_CALLBACK_TIMEOUT,ErrorCode,PAYMENT_CALLBACK_TIMEOUT,01_平台概览.md,常见错误码：PAYMENT_CALLBACK_TIMEOUT、PAYMENT_SIGNATURE_INVALID
+ErrorCode:PAYMENT_SIGNATURE_INVALID,ErrorCode,PAYMENT_SIGNATURE_INVALID,01_平台概览.md,常见错误码：PAYMENT_CALLBACK_TIMEOUT、PAYMENT_SIGNATURE_INVALID
+ErrorCode:INVENTORY_RESERVE_FAILED,ErrorCode,INVENTORY_RESERVE_FAILED,01_平台概览.md,常见错误码：INVENTORY_RESERVE_FAILED
+Team:交易研发组,Team,交易研发组,01_平台概览.md,维护团队：交易研发组 | 服务负责人：交易研发组
+Team:支付研发组,Team,支付研发组,01_平台概览.md,服务负责人：支付研发组
+Team:供应链研发组,Team,供应链研发组,01_平台概览.md,服务负责人：供应链研发组
+Team:履约研发组,Team,履约研发组,01_平台概览.md,服务负责人：履约研发组
+Service:OrderService,Service,OrderService,02_订单服务接口说明.md,所属服务：OrderService
+Service:InventoryService,Service,InventoryService,02_订单服务接口说明.md,InventoryService 的 `/api/inventory/reserve`
+Service:PaymentService,Service,PaymentService,02_订单服务接口说明.md,PaymentService 的 `/api/payment/create`
+API:/api/order/create,API,/api/order/create,02_订单服务接口说明.md,## `/api/order/create`
+API:/api/order/status,API,/api/order/status,02_订单服务接口说明.md,## `/api/order/status`
+API:/api/inventory/reserve,API,/api/inventory/reserve,02_订单服务接口说明.md,InventoryService 的 `/api/inventory/reserve`
+API:/api/payment/create,API,/api/payment/create,02_订单服务接口说明.md,PaymentService 的 `/api/payment/create`
+DatabaseTable:order_main,DatabaseTable,order_main,02_订单服务接口说明.md,写入表：`order_main`
+DatabaseTable:order_status_history,DatabaseTable,order_status_history,02_订单服务接口说明.md,写入表：`order_status_history`
+DatabaseTable:inventory_reservation,DatabaseTable,inventory_reservation,02_订单服务接口说明.md,读取表：`inventory_reservation`
+DatabaseTable:payment_order,DatabaseTable,payment_order,02_订单服务接口说明.md,读取表：`payment_order`
+DatabaseTable:payment_callback_log,DatabaseTable,payment_callback_log,02_订单服务接口说明.md,检查支付回调链路和 `payment_callback_log` 表
+ErrorCode:ORDER_CREATE_PARAM_INVALID,ErrorCode,ORDER_CREATE_PARAM_INVALID,02_订单服务接口说明.md,`ORDER_CREATE_PARAM_INVALID`：请求参数缺失或格式不正确。
+ErrorCode:INVENTORY_RESERVE_FAILED,ErrorCode,INVENTORY_RESERVE_FAILED,02_订单服务接口说明.md,`INVENTORY_RESERVE_FAILED`：库存预占失败。
+ErrorCode:PAYMENT_ORDER_CREATE_FAILED,ErrorCode,PAYMENT_ORDER_CREATE_FAILED,02_订单服务接口说明.md,`PAYMENT_ORDER_CREATE_FAILED`：支付单创建失败。
+Team:交易研发组,Team,交易研发组,02_订单服务接口说明.md,维护团队：交易研发组
+Service:OrderService,Service,OrderService,04_核心数据表说明.md,写入服务：OrderService | 更新服务：OrderService
+Service:PaymentService,Service,PaymentService,04_核心数据表说明.md,写入服务：PaymentService
+Service:InventoryService,Service,InventoryService,04_核心数据表说明.md,写入服务：InventoryService
+API:/api/order/create,API,/api/order/create,04_核心数据表说明.md,关联接口：/api/order/create、/api/order/status
+API:/api/order/status,API,/api/order/status,04_核心数据表说明.md,关联接口：/api/order/create、/api/order/status
+API:/api/payment/create,API,/api/payment/create,04_核心数据表说明.md,关联接口：/api/payment/create
+API:/api/payment/callback,API,/api/payment/callback,04_核心数据表说明.md,关联接口：/api/payment/callback
+API:/api/inventory/reserve,API,/api/inventory/reserve,04_核心数据表说明.md,关联接口：/api/inventory/reserve
+DatabaseTable:order_main,DatabaseTable,order_main,04_核心数据表说明.md,订单主表，记录订单基础信息和当前状态。 | 写入服务：OrderService | 更新服务：OrderService
+DatabaseTable:order_status_history,DatabaseTable,order_status_history,04_核心数据表说明.md,订单状态历史表，记录订单每一次状态变更。 | 写入服务：OrderService
+DatabaseTable:payment_order,DatabaseTable,payment_order,04_核心数据表说明.md,支付单表，记录支付单创建、支付渠道和支付结果。 | 写入服务：PaymentService
+DatabaseTable:payment_callback_log,DatabaseTable,payment_callback_log,04_核心数据表说明.md,支付回调日志表，记录支付渠道回调的原始请求、验签结果、处理结果和错误码。 | 写入服务：PaymentService
+DatabaseTable:inventory_reservation,DatabaseTable,inventory_reservation,04_核心数据表说明.md,库存预占表，记录订单创建时预占的商品库存。 | 写入服务：InventoryService
+ErrorCode:PAYMENT_CALLBACK_TIMEOUT,ErrorCode,PAYMENT_CALLBACK_TIMEOUT,04_核心数据表说明.md,关联错误码：PAYMENT_CALLBACK_TIMEOUT、PAYMENT_SIGNATURE_INVALID
+ErrorCode:PAYMENT_SIGNATURE_INVALID,ErrorCode,PAYMENT_SIGNATURE_INVALID,04_核心数据表说明.md,关联错误码：PAYMENT_CALLBACK_TIMEOUT、PAYMENT_SIGNATURE_INVALID
+ErrorCode:INVENTORY_RESERVE_FAILED,ErrorCode,INVENTORY_RESERVE_FAILED,04_核心数据表说明.md,关联错误码：INVENTORY_RESERVE_FAILED
+Team:数据平台组,Team,数据平台组,04_核心数据表说明.md,维护团队：数据平台组
+Service:PaymentService,Service,PaymentService,05_FAQ与权限流程.md,如果错误码为 PAYMENT_CALLBACK_TIMEOUT，执行 payment-callback-replay-job。如果回调已成功但订单仍为 WAIT_PAY，执行 order-status-compensation-job。
+Service:InventoryService,Service,InventoryService,05_FAQ与权限流程.md,如果错误码是 INVENTORY_RESERVE_FAILED，优先检查 InventoryService 和 inventory_reservation 表。
+API:/api/order/create,API,/api/order/create,05_FAQ与权限流程.md,查看 /api/order/create 返回的错误码。
+DatabaseTable:payment_order,DatabaseTable,payment_order,05_FAQ与权限流程.md,先查询 payment_order 表确认支付单状态是否为 SUCCESS。
+DatabaseTable:payment_callback_log,DatabaseTable,payment_callback_log,05_FAQ与权限流程.md,再查询 payment_callback_log 表确认回调是否被 PaymentService 正常处理。
+DatabaseTable:order_main,DatabaseTable,order_main,05_FAQ与权限流程.md,使用订单号查询 order_main 获取当前状态。
+DatabaseTable:order_status_history,DatabaseTable,order_status_history,05_FAQ与权限流程.md,再查询 order_status_history 获取历史状态。
+DatabaseTable:inventory_reservation,DatabaseTable,inventory_reservation,05_FAQ与权限流程.md,如果错误码是 INVENTORY_RESERVE_FAILED，优先检查 InventoryService 和 inventory_reservation 表。
+ErrorCode:PAYMENT_CALLBACK_TIMEOUT,ErrorCode,PAYMENT_CALLBACK_TIMEOUT,05_FAQ与权限流程.md,如果错误码为 PAYMENT_CALLBACK_TIMEOUT，执行 payment-callback-replay-job。
+ErrorCode:INVENTORY_RESERVE_FAILED,ErrorCode,INVENTORY_RESERVE_FAILED,05_FAQ与权限流程.md,如果错误码是 INVENTORY_RESERVE_FAILED，优先检查 InventoryService 和 inventory_reservation 表。
+ErrorCode:PAYMENT_ORDER_CREATE_FAILED,ErrorCode,PAYMENT_ORDER_CREATE_FAILED,05_FAQ与权限流程.md,如果错误码是 PAYMENT_ORDER_CREATE_FAILED，优先检查 PaymentService 和 payment_order 表。
+Solution:重放支付回调,Solution,重放支付回调,05_FAQ与权限流程.md,如果错误码为 PAYMENT_CALLBACK_TIMEOUT，执行 payment-callback-replay-job。
+Solution:补偿订单状态,Solution,补偿订单状态,05_FAQ与权限流程.md,如果回调已成功但订单仍为 WAIT_PAY，执行 order-status-compensation-job。
+Team:SRE 值班组,Team,SRE 值班组,05_FAQ与权限流程.md,维护团队：SRE 值班组
+Team:支付研发组,Team,支付研发组,05_FAQ与权限流程.md,预发环境需要支付研发组负责人审批。生产环境需要支付研发组负责人和 SRE 值班负责人共同审批。
+Team:数据平台组,Team,数据平台组,05_FAQ与权限流程.md,审批链路：1. 直属负责人审批。2. 数据平台组审批。3. SRE 值班负责人审批。
+Service:PaymentService,Service,PaymentService,07_运维手册_Confluence导出.md,支付组: 负责 PaymentService 和支付回调相关 bug。
+DatabaseTable:payment_callback_log,DatabaseTable,payment_callback_log,07_运维手册_Confluence导出.md,回调日志表（也叫 payment_callback_log 或 callback 记录表）
+ErrorCode:PAYMENT_CALLBACK_TIMEOUT,ErrorCode,PAYMENT_CALLBACK_TIMEOUT,07_运维手册_Confluence导出.md,"| PAYMENT_CALLBACK_TIMEOUT | 回调超了 | 见下文""超时处理"" |"
+ErrorCode:SIGNATURE_INVALID,ErrorCode,SIGNATURE_INVALID,07_运维手册_Confluence导出.md,| SIGNATURE_INVALID | 签名没过 | 检查支付渠道的 key 配对了没 |
+ErrorCode:NETWORK_ERROR,ErrorCode,NETWORK_ERROR,07_运维手册_Confluence导出.md,| `NETWORK_ERROR` | 网络炸了 | 重试一般能好，超过 3 次还不行就找 SRE |
+DatabaseTable:payment_order,DatabaseTable,payment_order,07_运维手册_Confluence导出.md,先查支付单表（payment_order），确认这笔单子到底付成功了没。
+DatabaseTable:order_main,DatabaseTable,order_main,07_运维手册_Confluence导出.md,去订单主表和状态历史表（order_main + order_status_history）看订单走到了哪一步。
+DatabaseTable:order_status_history,DatabaseTable,order_status_history,07_运维手册_Confluence导出.md,去订单主表和状态历史表（order_main + order_status_history）看订单走到了哪一步。
+Solution:payment-callback-replay-job,Solution,payment-callback-replay-job,07_运维手册_Confluence导出.md,工具 1: `payment-callback-replay-job`，用法参考排班手册第 3 节
+Solution:order-status-compensation-job,Solution,order-status-compensation-job,07_运维手册_Confluence导出.md,需要**手动跑 order-status-compensation-job**（注意这个 job 需要交易组的审批，直接找小王就行）
+API:/api/order/status,API,/api/order/status,07_运维手册_Confluence导出.md,查询订单的：`/api/order/status`
+API:/api/payment/create,API,/api/payment/create,07_运维手册_Confluence导出.md,创建支付单的：`/api/payment/create`
+API:/api/payment/callback,API,/api/payment/callback,07_运维手册_Confluence导出.md,接收回调的：`/api/payment/callback`（**注意这个接口挂了的话很多功能会连锁出问题**）
+Team:支付研发组,Team,支付研发组,07_运维手册_Confluence导出.md,创建者: 老王（支付研发组）
+Team:交易研发组,Team,交易研发组,07_运维手册_Confluence导出.md,交易组: 订单状态补偿需要他们审批。
+Team:SRE 值班组,Team,SRE 值班组,07_运维手册_Confluence导出.md,SRE 组: 接告警的，24 小时值班，找不到人可以升级到支付组或交易组。
+Team:数据组,Team,数据组,07_运维手册_Confluence导出.md,数据组: 需要批量修复数据的时候才用到，一般问题不涉及。
+Runbook:运维手册：支付回调故障处理（Confluence 导出）,Runbook,运维手册：支付回调故障处理（Confluence 导出）,07_运维手册_Confluence导出.md,# 运维手册：支付回调故障处理（Confluence 导出）
+Solution:削峰队列,Solution,削峰队列,07_运维手册_Confluence导出.md,还加了一个**削峰队列**，缓解高峰期压力。
+Solution:扩容 PaymentService 线程池,Solution,扩容 PaymentService 线程池,07_运维手册_Confluence导出.md,后来老王他们把 PaymentService 的线程池调大了（具体调了多少不记得了，大概翻了一倍）。

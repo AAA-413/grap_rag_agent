@@ -1,0 +1,130 @@
+{
+  "q1": {
+    "question": "PAYMENT_CALLBACK_TIMEOUT 影响哪些接口和表？",
+    "category": "happy_path",
+    "relevant_chunks": [
+      {"chunk_id": "03_支付回调失败排查手册-0028", "relevance": "relevant"},
+      {"chunk_id": "04_核心数据表说明-0048", "relevance": "relevant"},
+      {"chunk_id": "03_支付回调失败排查手册-0030", "relevance": "partially_relevant"},
+      {"chunk_id": "06_历史故障复盘-0064", "relevance": "partially_relevant"},
+      {"chunk_id": "01_平台概览-0005", "relevance": "partially_relevant"}
+    ]
+  },
+  "q2": {
+    "question": "支付回调失败怎么修复？",
+    "category": "happy_path",
+    "relevant_chunks": [
+      {"chunk_id": "03_支付回调失败排查手册-0032", "relevance": "relevant"},
+      {"chunk_id": "03_支付回调失败排查手册-0033", "relevance": "relevant"},
+      {"chunk_id": "03_支付回调失败排查手册-0030", "relevance": "relevant"},
+      {"chunk_id": "05_FAQ与权限流程-0054", "relevance": "relevant"},
+      {"chunk_id": "07_运维手册_Confluence导出-0073", "relevance": "relevant"},
+      {"chunk_id": "07_运维手册_Confluence导出-0071", "relevance": "partially_relevant"},
+      {"chunk_id": "03_支付回调失败排查手册-0026", "relevance": "partially_relevant"}
+    ]
+  },
+  "q3": {
+    "question": "OrderService 依赖哪些服务？",
+    "category": "happy_path",
+    "relevant_chunks": [
+      {"chunk_id": "01_平台概览-0004", "relevance": "relevant"},
+      {"chunk_id": "01_平台概览-0008", "relevance": "relevant"},
+      {"chunk_id": "02_订单服务接口说明-0015", "relevance": "partially_relevant"}
+    ]
+  },
+  "q4": {
+    "question": "/api/payment/callback 写入哪张表？",
+    "category": "happy_path",
+    "relevant_chunks": [
+      {"chunk_id": "04_核心数据表说明-0048", "relevance": "relevant"},
+      {"chunk_id": "04_核心数据表说明-0046", "relevance": "relevant"},
+      {"chunk_id": "01_平台概览-0009", "relevance": "relevant"},
+      {"chunk_id": "01_平台概览-0005", "relevance": "partially_relevant"},
+      {"chunk_id": "03_支付回调失败排查手册-0028", "relevance": "partially_relevant"}
+    ]
+  },
+  "q5": {
+    "question": "INC-20260412-001 关联了哪些实体？",
+    "category": "happy_path",
+    "relevant_chunks": [
+      {"chunk_id": "06_历史故障复盘-0062", "relevance": "relevant"},
+      {"chunk_id": "06_历史故障复盘-0064", "relevance": "relevant"},
+      {"chunk_id": "06_历史故障复盘-0065", "relevance": "relevant"},
+      {"chunk_id": "06_历史故障复盘-0066", "relevance": "relevant"},
+      {"chunk_id": "06_历史故障复盘-0063", "relevance": "relevant"},
+      {"chunk_id": "06_历史故障复盘-0061", "relevance": "partially_relevant"},
+      {"chunk_id": "06_历史故障复盘-0067", "relevance": "partially_relevant"},
+      {"chunk_id": "06_历史故障复盘-0068", "relevance": "partially_relevant"}
+    ]
+  },
+  "q6": {
+    "question": "PaymentService 依赖 LogService 吗？",
+    "category": "adversarial",
+    "relevant_chunks": [
+      {"chunk_id": "01_平台概览-0005", "relevance": "relevant"},
+      {"chunk_id": "01_平台概览-0008", "relevance": "relevant"},
+      {"chunk_id": "01_平台概览-0004", "relevance": "partially_relevant"}
+    ]
+  },
+  "q7": {
+    "question": "/api/order/create 的 SLA 是多少？",
+    "category": "adversarial",
+    "relevant_chunks": [
+      {"chunk_id": "02_订单服务接口说明-0012", "relevance": "relevant"},
+      {"chunk_id": "02_订单服务接口说明-0013", "relevance": "partially_relevant"},
+      {"chunk_id": "07_运维手册_Confluence导出-0074", "relevance": "partially_relevant"},
+      {"chunk_id": "01_平台概览-0009", "relevance": "partially_relevant"}
+    ]
+  },
+  "q8": {
+    "question": "FulfillmentService 的负责人邮箱是什么？",
+    "category": "adversarial",
+    "relevant_chunks": [
+      {"chunk_id": "01_平台概览-0007", "relevance": "relevant"},
+      {"chunk_id": "01_平台概览-0008", "relevance": "partially_relevant"}
+    ]
+  },
+  "q9": {
+    "question": "回调失败怎么办？",
+    "category": "boundary",
+    "relevant_chunks": [
+      {"chunk_id": "07_运维手册_Confluence导出-0071", "relevance": "relevant"},
+      {"chunk_id": "07_运维手册_Confluence导出-0072", "relevance": "relevant"},
+      {"chunk_id": "07_运维手册_Confluence导出-0073", "relevance": "relevant"},
+      {"chunk_id": "03_支付回调失败排查手册-0032", "relevance": "relevant"},
+      {"chunk_id": "03_支付回调失败排查手册-0033", "relevance": "relevant"},
+      {"chunk_id": "03_支付回调失败排查手册-0030", "relevance": "relevant"},
+      {"chunk_id": "05_FAQ与权限流程-0054", "relevance": "relevant"},
+      {"chunk_id": "03_支付回调失败排查手册-0026", "relevance": "partially_relevant"},
+      {"chunk_id": "03_支付回调失败排查手册-0028", "relevance": "partially_relevant"}
+    ]
+  },
+  "q10": {
+    "question": "订单服务出问题了影响哪些？",
+    "category": "boundary",
+    "relevant_chunks": [
+      {"chunk_id": "01_平台概览-0004", "relevance": "relevant"},
+      {"chunk_id": "01_平台概览-0008", "relevance": "relevant"},
+      {"chunk_id": "01_平台概览-0009", "relevance": "relevant"},
+      {"chunk_id": "02_订单服务接口说明-0015", "relevance": "partially_relevant"},
+      {"chunk_id": "02_订单服务接口说明-0012", "relevance": "partially_relevant"},
+      {"chunk_id": "02_订单服务接口说明-0019", "relevance": "partially_relevant"},
+      {"chunk_id": "01_平台概览-0002", "relevance": "partially_relevant"}
+    ]
+  },
+  "q11": {
+    "question": "PaymentService 涉及哪些表和接口？把所有相关的都列出来。",
+    "category": "boundary",
+    "relevant_chunks": [
+      {"chunk_id": "01_平台概览-0005", "relevance": "relevant"},
+      {"chunk_id": "04_核心数据表说明-0046", "relevance": "relevant"},
+      {"chunk_id": "04_核心数据表说明-0048", "relevance": "relevant"},
+      {"chunk_id": "04_核心数据表说明-0043", "relevance": "relevant"},
+      {"chunk_id": "04_核心数据表说明-0045", "relevance": "relevant"},
+      {"chunk_id": "04_核心数据表说明-0044", "relevance": "partially_relevant"},
+      {"chunk_id": "04_核心数据表说明-0047", "relevance": "partially_relevant"},
+      {"chunk_id": "07_运维手册_Confluence导出-0074", "relevance": "partially_relevant"},
+      {"chunk_id": "03_支付回调失败排查手册-0028", "relevance": "partially_relevant"}
+    ]
+  }
+}
